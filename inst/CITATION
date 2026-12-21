@@ -1,8 +1,8 @@
 bibentry(
   bibtype = "Manual",
-  title = "blueterra: An R Workflow for Geomorphometric Analysis of Submerged Terrain",
+  title = paste0("blueterra: ", meta$Title),
   author = person("Elvin", "Cordero"),
   year = "2026",
-  note = "R package version 0.2.0",
-  url = "https://github.com/el-cordero/blueterra/releases/tag/v0.2.0"
+  note = sprintf("R package version %s", meta$Version),
+  url = "https://el-cordero.github.io/blueterra/"
 )

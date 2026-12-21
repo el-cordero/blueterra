@@ -10,7 +10,8 @@ summarize_depth_bands(
   breaks,
   positive_depth = NULL,
   fun = c("mean", "sd", "min", "max", "median"),
-  na.rm = TRUE
+  na.rm = TRUE,
+  input_convention = NULL
 )
 }
 \arguments{
@@ -20,12 +21,17 @@ summarize_depth_bands(
 
 \item{breaks}{Numeric band breaks.}
 
-\item{positive_depth}{Optional logical. If \code{TRUE}, bands are applied to
-absolute depth. If \code{FALSE} or \code{NULL}, bands are applied to stored values.}
+\item{positive_depth}{Optional logical. If \code{TRUE}, \code{breaks} are positive
+depths and bands are applied to each cell's positive depth. If \code{FALSE} or
+\code{NULL}, bands are applied to stored values.}
 
 \item{fun}{Summary functions.}
 
 \item{na.rm}{Logical. Remove missing values.}
+
+\item{input_convention}{Optional sign convention of \code{bathy}, used when
+\code{positive_depth = TRUE}: \code{"elevation"} or \code{"depth"}. Only needed when the
+raster has both negative and positive values; see \code{\link[=set_depth_positive]{set_depth_positive()}}.}
 }
 \value{
 A tibble with one row per depth band and metric.

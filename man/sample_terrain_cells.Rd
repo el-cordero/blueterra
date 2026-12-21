@@ -24,7 +24,8 @@ sample_terrain_cells(
 
 \item{xy}{Logical. Include cell coordinates.}
 
-\item{seed}{Optional random seed used before sampling.}
+\item{seed}{Optional random seed used for this call only; the session's
+random-number state is left unchanged.}
 }
 \value{
 A tibble of sampled cell values.

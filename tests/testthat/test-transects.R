@@ -71,3 +71,45 @@ test_that("cross-section summaries work", {
   normalized <- summarize_cross_sections(samples, normalize_distance = TRUE, n_bins = 3)
   expect_true("distance_bin" %in% names(normalized))
 })
+
+test_that("transects across a concave zone are not sampled outside it", {
+  u_zone <- terra::vect(
+    "POLYGON((0 0,300 0,300 300,200 300,200 100,100 100,100 300,0 300,0 0))",
+    crs = "EPSG:32619"
+  )
+  inside <- terra::rast(u_zone, resolution = 5)
+  terra::values(inside) <- 1
+  inside <- terra::mask(inside, u_zone)
+  names(inside) <- "inside"
+
+  transects <- make_transects(u_zone, spacing = 50, angle = 0)
+  parts <- tapply(terra::geom(transects)[, "part"], terra::geom(transects)[, "geom"], function(p) length(unique(p)))
+  expect_true(any(parts > 1))
+
+  samples <- sample_transects(transects, inside, n = 31, method = "simple")
+  expect_true("part" %in% names(samples))
+  points <- terra::vect(as.matrix(samples[, c("x", "y")]), crs = terra::crs(u_zone))
+  # Every sample lies in or on the zone (points on the edge have distance 0).
+  expect_true(all(terra::distance(points, u_zone) < 1e-6))
+
+  # A horizontal two-part transect at y = 175: distance is measured from the
+  # first vertex through the gap, and no sample falls between x = 100 and 200.
+  split_line <- transects[which(parts > 1)[1], ]
+  one <- sample_transects(split_line, inside, n = 31, method = "simple")
+  expect_equal(sort(unique(one$part)), c(1L, 2L))
+  expect_false(any(one$x > 100 + 1e-6 & one$x < 200 - 1e-6))
+  expect_equal(one$distance, one$x - min(one$x), tolerance = 1e-8)
+})
+
+test_that("bent lines are sampled along their vertices", {
+  bent <- terra::vect(
+    "LINESTRING(0 0, 100 0, 100 100)",
+    crs = "EPSG:32619"
+  )
+  r <- terra::rast(nrows = 20, ncols = 20, xmin = -50, xmax = 150, ymin = -50, ymax = 150, crs = "EPSG:32619")
+  terra::values(r) <- 1
+  samples <- sample_transects(bent, r, n = 5)
+  expect_equal(samples$distance, c(0, 50, 100, 150, 200))
+  expect_equal(samples$x, c(0, 50, 100, 100, 100))
+  expect_equal(samples$y, c(0, 0, 0, 50, 100))
+})

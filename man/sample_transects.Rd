@@ -46,7 +46,14 @@ Extracts raster values along transect lines at regular distances.
 }
 \details{
 If \code{spacing} and \code{n} are both \code{NULL}, twenty points are sampled per transect.
-Distances are measured from the first line vertex and are in map units.
+Distances are measured along the line from its first vertex and are in map
+units; sample points follow the line's vertices, so bent lines are sampled
+along their path rather than along the chord between their ends.
+
+A transect clipped by a concave zone can have several parts. Distances then
+include the gaps between parts, points that fall in a gap are dropped, and
+the \code{part} column records which part each sample lies on, so no sample is
+taken outside the zone.
 Transect attribute columns, including orientation metadata created by
 \code{\link[=make_transects]{make_transects()}}, are preserved in the sampled table.
 }

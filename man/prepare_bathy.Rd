@@ -16,7 +16,8 @@ prepare_bathy(
   smooth = FALSE,
   smooth_window = 3,
   filename = "",
-  overwrite = FALSE
+  overwrite = FALSE,
+  input_convention = NULL
 )
 }
 \arguments{
@@ -48,6 +49,12 @@ preserve sign convention.}
 \item{filename}{Optional output raster path.}
 
 \item{overwrite}{Logical. Allow overwriting \code{filename}.}
+
+\item{input_convention}{Optional sign convention of \code{x}, used when
+\code{positive_depth} asks for a conversion: \code{"elevation"} (negative values are
+below the vertical datum) or \code{"depth"} (positive values are depths). Only
+needed when the raster has both negative and positive values; see
+\code{\link[=set_depth_positive]{set_depth_positive()}}.}
 }
 \value{
 A \code{terra::SpatRaster}.

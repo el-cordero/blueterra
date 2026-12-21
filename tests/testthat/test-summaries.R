@@ -68,3 +68,30 @@ test_that("package citation uses 2026", {
   citation_text <- paste(capture.output(utils::citation("blueterra")), collapse = "\n")
   expect_match(citation_text, "2026")
 })
+
+test_that("balance_samples returns the right rows for single-row groups", {
+  df <- data.frame(group = c(rep("b", 9), "a"), id = 1:10)
+  for (i in 1:50) {
+    out <- balance_samples(df, "group", n = 1)
+    expect_identical(out$id[out$group == "a"], 10L)
+    expect_true(all(df$group[out$id] == out$group))
+  }
+  replaced <- balance_samples(df, "group", replace = TRUE)
+  expect_equal(as.integer(table(replaced$group)), c(9L, 9L))
+  expect_true(all(replaced$id[replaced$group == "a"] == 10L))
+})
+
+test_that("seeds are reproducible and leave the session RNG unchanged", {
+  df <- data.frame(group = rep(c("a", "b"), c(4, 6)), id = 1:10)
+  expect_identical(
+    balance_samples(df, "group", seed = 42)$id,
+    balance_samples(df, "group", seed = 42)$id
+  )
+
+  set.seed(1)
+  expected <- stats::runif(3)
+  set.seed(1)
+  invisible(balance_samples(df, "group", seed = 42))
+  invisible(sample_terrain_cells(example_bathy(), size = 5, seed = 42))
+  expect_identical(stats::runif(3), expected)
+})

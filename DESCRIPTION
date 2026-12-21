@@ -1,6 +1,6 @@
 Package: blueterra
 Title: Process-Oriented Geomorphometry for Submerged Terrain
-Version: 0.2.0
+Version: 0.2.0.9000
 Authors@R: c(
     person("Elvin", "Cordero",
            email = "elvin.cordero@seamountgeo.com",
@@ -31,7 +31,8 @@ Imports:
     stats,
     terra,
     tibble,
-    utils
+    utils,
+    withr
 Suggests:
     exactextractr,
     ggplot2,

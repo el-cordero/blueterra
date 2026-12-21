@@ -10,8 +10,13 @@
 #'   requested.
 #' @param units Slope and aspect units, `"degrees"` or `"radians"`.
 #' @param neighbors Neighborhood passed to `terra::terrain()`.
-#' @param positive_depth Optional logical documenting the input sign convention.
-#'   Metric values are not sign-flipped unless a specific function says so.
+#' @param positive_depth Optional logical giving the input sign convention.
+#'   `TRUE` means larger values are deeper (positive-down depth). Metrics that
+#'   depend on the sign of the surface (aspect, northness, eastness, hillshade,
+#'   TPI, BPI, and curvature) are then computed on the negated raster, so they
+#'   follow the usual elevation convention: aspect faces downslope, hillshade
+#'   shows the seafloor relief, and positive BPI marks crests. The `bathy`
+#'   layer is returned as supplied. `FALSE` or `NULL` use the raster as stored.
 #' @param filename Optional output raster path.
 #' @param overwrite Logical. Allow overwriting `filename`.
 #' @param progress Logical. Reserved for long-running workflows.
@@ -256,6 +261,10 @@ derive_rugosity <- function(
 #' available cells in its partial focal support; a missing focal value remains
 #' missing.
 #'
+#' Because the square window includes the focal cell, a 3 x 3 BPI equals 8/9
+#' of [derive_tpi()], which compares each cell with its eight neighbours. Use
+#' one or the other, not both, as predictors.
+#'
 #' @examples
 #' bathy <- read_bathy(blueterra_example("bathy"))
 #' derive_bpi(bathy, window = 5)
@@ -354,7 +363,9 @@ derive_multiscale_bpi <- function(
 #' @rdname derive_slope
 #' @export
 derive_curvature <- function(x, filename = "", overwrite = FALSE) {
-  kernel <- matrix(c(0, 1, 0, 1, -4, 1, 0, 1, 0), nrow = 3, byrow = TRUE)
+  # Corner weights are NA, not 0, so a missing diagonal neighbour, which has
+  # no weight in the four-neighbour index, does not make the result missing.
+  kernel <- matrix(c(NA, 1, NA, 1, -4, 1, NA, 1, NA), nrow = 3, byrow = TRUE)
   out <- terra::focal(first_layer(x), w = kernel, fun = sum, na.policy = "omit")
   names(out) <- "curvature"
   write_raster_if_requested(out, filename, overwrite)
@@ -387,8 +398,19 @@ derive_surface_area_ratio <- function(
 #'
 #' @details
 #' `"default"` currently expands to bathymetry, slope, aspect, northness,
-#' eastness, hillshade, roughness, TRI, TPI, fine BPI, broad BPI, curvature, and
-#' surface-area ratio. All metrics are derived locally from the supplied raster.
+#' eastness, hillshade, roughness, TRI, fine (3 x 3) BPI, broad (11 x 11) BPI,
+#' curvature, and surface-area ratio. All metrics are derived locally from the
+#' supplied raster.
+#'
+#' TPI is not in the default stack because the 3 x 3 BPI, which includes the
+#' focal cell, equals 8/9 of `terra`'s eight-neighbour TPI: the two layers are
+#' perfectly correlated and would be counted twice in PCA or other multivariate
+#' summaries. Request `"tpi"` explicitly when it is needed. Roughness and TRI
+#' are also strongly correlated on most surfaces; check
+#' [terrain_correlation()] before using both as predictors.
+#'
+#' `"multiscale_bpi"` is an alias of `"bpi"`; each metric is computed once even
+#' if it is requested more than once.
 #'
 #' @examples
 #' bathy <- read_bathy(blueterra_example("bathy"))
@@ -409,10 +431,16 @@ derive_metric_stack <- function(
 ) {
   r <- first_layer(x)
   units <- match.arg(units)
+  if (!is.null(positive_depth) &&
+        (!is.logical(positive_depth) || length(positive_depth) != 1 || is.na(positive_depth))) {
+    bt_abort("`positive_depth` must be TRUE, FALSE, or NULL.")
+  }
+  # Sign-dependent metrics are computed on an elevation-like surface.
+  surface <- if (isTRUE(positive_depth)) -r else r
   if (identical(metrics, "default")) {
     metrics <- c(
       "bathy", "slope", "aspect", "northness", "eastness", "hillshade",
-      "roughness", "tri", "tpi", "bpi", "curvature", "surface_area_ratio"
+      "roughness", "tri", "bpi", "curvature", "surface_area_ratio"
     )
   }
   allowed <- c(
@@ -424,30 +452,28 @@ derive_metric_stack <- function(
   if (length(bad) > 0) {
     bt_abort(paste0("Unknown terrain metric: ", paste(bad, collapse = ", ")))
   }
+  metrics[metrics == "multiscale_bpi"] <- "bpi"
+  metrics <- unique(metrics)
   layers <- list()
   for (metric in metrics) {
     layer <- switch(
       metric,
       bathy = set_clean_names(r, "bathy"),
-      slope = derive_slope(r, units = units, neighbors = neighbors),
-      aspect = derive_aspect(r, units = units, neighbors = neighbors),
-      northness = derive_northness(r, neighbors = neighbors),
-      eastness = derive_eastness(r, neighbors = neighbors),
-      hillshade = derive_hillshade(r, neighbors = neighbors),
-      rugosity = derive_rugosity(r, neighbors = neighbors),
-      roughness = derive_roughness(r),
-      tri = derive_tri(r),
-      tpi = derive_tpi(r),
+      slope = derive_slope(surface, units = units, neighbors = neighbors),
+      aspect = derive_aspect(surface, units = units, neighbors = neighbors),
+      northness = derive_northness(surface, neighbors = neighbors),
+      eastness = derive_eastness(surface, neighbors = neighbors),
+      hillshade = derive_hillshade(surface, neighbors = neighbors),
+      rugosity = derive_rugosity(surface, neighbors = neighbors),
+      roughness = derive_roughness(surface),
+      tri = derive_tri(surface),
+      tpi = derive_tpi(surface),
       bpi = {
         wins <- if (is.null(scales)) c(3, 11) else scales
-        derive_multiscale_bpi(r, windows = wins)
+        derive_multiscale_bpi(surface, windows = wins)
       },
-      multiscale_bpi = {
-        wins <- if (is.null(scales)) c(3, 11) else scales
-        derive_multiscale_bpi(r, windows = wins)
-      },
-      curvature = derive_curvature(r),
-      surface_area_ratio = derive_surface_area_ratio(r, neighbors = neighbors)
+      curvature = derive_curvature(surface),
+      surface_area_ratio = derive_surface_area_ratio(surface, neighbors = neighbors)
     )
     layers[[metric]] <- layer
   }

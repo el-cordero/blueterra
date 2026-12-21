@@ -436,7 +436,8 @@ prepare_model_matrix <- function(
 #' @param n Optional number of rows per group. Defaults to the smallest group
 #'   size when `replace = FALSE`.
 #' @param replace Logical. Sample with replacement.
-#' @param seed Optional random seed.
+#' @param seed Optional random seed. It is used for this call only; the
+#'   session's random-number state is left unchanged.
 #'
 #' @return A tibble.
 #'
@@ -459,13 +460,13 @@ balance_samples <- function(
   if (!is.character(group) || length(group) != 1 || !group %in% names(data)) {
     bt_abort("`group` must be the name of a grouping column.")
   }
-  if (!is.null(seed)) {
-    set.seed(seed)
-  }
   groups <- split(seq_len(nrow(data)), data[[group]])
   if (is.null(n)) {
     n <- if (isTRUE(replace)) max(lengths(groups)) else min(lengths(groups))
   }
-  rows <- unlist(lapply(groups, sample, size = n, replace = replace), use.names = FALSE)
+  # Index with sample.int(): sample(x, ...) on a single row index k would draw
+  # from 1:k instead of returning row k.
+  draw <- function(idx) idx[sample.int(length(idx), size = n, replace = replace)]
+  rows <- with_optional_seed(seed, unlist(lapply(groups, draw), use.names = FALSE))
   tibble::as_tibble(data[rows, , drop = FALSE])
 }

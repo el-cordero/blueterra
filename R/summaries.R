@@ -182,10 +182,14 @@ summarize_terrain_by_zone <- function(
 #' @param bathy A bathymetric or elevation raster.
 #' @param metrics Optional metric raster stack. If `NULL`, `bathy` is summarized.
 #' @param breaks Numeric band breaks.
-#' @param positive_depth Optional logical. If `TRUE`, bands are applied to
-#'   absolute depth. If `FALSE` or `NULL`, bands are applied to stored values.
+#' @param positive_depth Optional logical. If `TRUE`, `breaks` are positive
+#'   depths and bands are applied to each cell's positive depth. If `FALSE` or
+#'   `NULL`, bands are applied to stored values.
 #' @param fun Summary functions.
 #' @param na.rm Logical. Remove missing values.
+#' @param input_convention Optional sign convention of `bathy`, used when
+#'   `positive_depth = TRUE`: `"elevation"` or `"depth"`. Only needed when the
+#'   raster has both negative and positive values; see [set_depth_positive()].
 #'
 #' @return A tibble with one row per depth band and metric.
 #'
@@ -206,7 +210,8 @@ summarize_depth_bands <- function(
     breaks,
     positive_depth = NULL,
     fun = c("mean", "sd", "min", "max", "median"),
-    na.rm = TRUE
+    na.rm = TRUE,
+    input_convention = NULL
 ) {
   b <- first_layer(bathy)
   m <- if (is.null(metrics)) b else as_bathy(metrics, check = FALSE)
@@ -218,7 +223,10 @@ summarize_depth_bands <- function(
   if (length(breaks) < 2 || any(!is.finite(breaks))) {
     bt_abort("`breaks` must contain at least two finite numeric values.")
   }
-  depth_values <- terra::values(if (isTRUE(positive_depth)) abs(b) else b, mat = FALSE)
+  depth_values <- terra::values(
+    if (isTRUE(positive_depth)) as_positive_depth(b, input_convention) else b,
+    mat = FALSE
+  )
   band <- cut(depth_values, breaks = breaks, include.lowest = TRUE, right = FALSE)
   vals <- terra::values(m, mat = TRUE)
   fun <- safe_summary_funs(fun)
@@ -280,7 +288,8 @@ extract_terrain_points <- function(metrics, points, method = "bilinear", ...) {
 #' @param method Sampling method, `"random"` or `"regular"`.
 #' @param na.rm Logical. Omit rows with missing values.
 #' @param xy Logical. Include cell coordinates.
-#' @param seed Optional random seed used before sampling.
+#' @param seed Optional random seed used for this call only; the session's
+#'   random-number state is left unchanged.
 #'
 #' @return A tibble of sampled cell values.
 #'
@@ -304,16 +313,13 @@ sample_terrain_cells <- function(
   if (!is.numeric(size) || length(size) != 1 || size <= 0) {
     bt_abort("`size` must be one positive numeric value.")
   }
-  if (!is.null(seed)) {
-    set.seed(seed)
-  }
-  out <- terra::spatSample(
+  out <- with_optional_seed(seed, terra::spatSample(
     r,
     size = as.integer(size),
     method = method,
     na.rm = na.rm,
     xy = xy,
     as.df = TRUE
-  )
+  ))
   tibble::as_tibble(out)
 }

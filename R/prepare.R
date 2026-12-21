@@ -22,6 +22,11 @@
 #' @param smooth_window Odd integer focal-window size for smoothing.
 #' @param filename Optional output raster path.
 #' @param overwrite Logical. Allow overwriting `filename`.
+#' @param input_convention Optional sign convention of `x`, used when
+#'   `positive_depth` asks for a conversion: `"elevation"` (negative values are
+#'   below the vertical datum) or `"depth"` (positive values are depths). Only
+#'   needed when the raster has both negative and positive values; see
+#'   [set_depth_positive()].
 #'
 #' @return A `terra::SpatRaster`.
 #'
@@ -50,7 +55,8 @@ prepare_bathy <- function(
     smooth = FALSE,
     smooth_window = 3,
     filename = "",
-    overwrite = FALSE
+    overwrite = FALSE,
+    input_convention = NULL
 ) {
   out <- as_bathy(x, check = TRUE)
   if (!is.null(crs)) {
@@ -81,7 +87,11 @@ prepare_bathy <- function(
     if (!is.logical(positive_depth) || length(positive_depth) != 1) {
       bt_abort("`positive_depth` must be TRUE, FALSE, or NULL.")
     }
-    out <- if (positive_depth) set_depth_positive(out) else set_depth_negative(out)
+    out <- if (positive_depth) {
+      set_depth_positive(out, input_convention = input_convention)
+    } else {
+      set_depth_negative(out, input_convention = input_convention)
+    }
   }
   if (isTRUE(smooth)) {
     out <- smooth_bathy(out, window = smooth_window)
@@ -215,17 +225,30 @@ smooth_bathy <- function(
 #'
 #' @param x A raster-like object accepted by [as_bathy()].
 #' @param depth_range Numeric length-two retained range.
-#' @param positive_depth Optional logical. If `TRUE`, filtering is applied to
-#'   absolute depth values. If `FALSE` or `NULL`, filtering is applied to the
-#'   stored raster values.
+#' @param positive_depth Optional logical. If `TRUE`, `depth_range` is given
+#'   as positive depths and each cell is compared with its positive depth. If
+#'   `FALSE` or `NULL`, filtering is applied to the stored raster values.
 #' @param filename Optional output raster path.
 #' @param overwrite Logical. Allow overwriting `filename`.
+#' @param input_convention Optional sign convention of `x`: `"elevation"` when
+#'   negative values are below the vertical datum (land, if present, is
+#'   positive), or `"depth"` when positive values are depths (land, if present,
+#'   is negative). When `NULL`, the convention is inferred from the value range:
+#'   a raster with no positive values is treated as elevation and one with no
+#'   negative values as depth. A raster with both signs, such as topobathymetry
+#'   that includes land, requires an explicit value.
 #'
 #' @return A `terra::SpatRaster`.
 #'
 #' @details
 #' `depth_filter()` does not flip signs. Use [set_depth_positive()],
 #' [set_depth_negative()], or [invert_depth()] for explicit sign changes.
+#'
+#' `set_depth_positive()` and `set_depth_negative()` negate the raster when
+#' its convention differs from the requested one and otherwise return it
+#' unchanged. They do not take absolute values: in a raster that includes land,
+#' a cell 3 m above the datum becomes a depth of -3, not 3, so land is not
+#' folded into the seafloor.
 #'
 #' @examples
 #' bathy <- read_bathy(blueterra_example("bathy"))
@@ -239,14 +262,15 @@ depth_filter <- function(
     depth_range,
     positive_depth = NULL,
     filename = "",
-    overwrite = FALSE
+    overwrite = FALSE,
+    input_convention = NULL
 ) {
   r <- as_bathy(x, check = TRUE)
   depth_range <- sort(as.numeric(depth_range))
   if (length(depth_range) != 2 || any(!is.finite(depth_range))) {
     bt_abort("`depth_range` must contain two finite numeric values.")
   }
-  comp <- if (isTRUE(positive_depth)) abs(r) else r
+  comp <- if (isTRUE(positive_depth)) as_positive_depth(r, input_convention) else r
   out <- terra::ifel(comp >= depth_range[1] & comp <= depth_range[2], r, NA)
   out <- terra::trim(out)
   write_raster_if_requested(out, filename, overwrite)
@@ -261,14 +285,43 @@ invert_depth <- function(x, filename = "", overwrite = FALSE) {
 
 #' @rdname depth_filter
 #' @export
-set_depth_positive <- function(x, filename = "", overwrite = FALSE) {
-  out <- abs(as_bathy(x, check = TRUE))
+set_depth_positive <- function(x, filename = "", overwrite = FALSE, input_convention = NULL) {
+  out <- as_positive_depth(as_bathy(x, check = TRUE), input_convention)
   write_raster_if_requested(out, filename, overwrite)
 }
 
 #' @rdname depth_filter
 #' @export
-set_depth_negative <- function(x, filename = "", overwrite = FALSE) {
-  out <- -abs(as_bathy(x, check = TRUE))
+set_depth_negative <- function(x, filename = "", overwrite = FALSE, input_convention = NULL) {
+  r <- as_bathy(x, check = TRUE)
+  out <- if (resolve_input_convention(r, input_convention) == "depth") -r else r
   write_raster_if_requested(out, filename, overwrite)
+}
+
+as_positive_depth <- function(r, input_convention = NULL) {
+  if (resolve_input_convention(r, input_convention) == "elevation") -r else r
+}
+
+resolve_input_convention <- function(r, input_convention = NULL) {
+  if (!is.null(input_convention)) {
+    if (!is.character(input_convention) || length(input_convention) != 1 ||
+          !input_convention %in% c("elevation", "depth")) {
+      bt_abort("`input_convention` must be \"elevation\", \"depth\", or NULL.")
+    }
+    return(input_convention)
+  }
+  rng <- safe_global_range(r)
+  if (any(!is.finite(rng)) || rng[["min"]] >= 0) {
+    return("depth")
+  }
+  if (rng[["max"]] <= 0) {
+    return("elevation")
+  }
+  bt_abort(paste(
+    "The raster has both negative and positive values, so its sign convention",
+    "cannot be inferred. Set `input_convention = \"elevation\"` when negative",
+    "values are below the vertical datum (land is positive), or",
+    "`input_convention = \"depth\"` when positive values are depths (land is",
+    "negative)."
+  ))
 }

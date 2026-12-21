@@ -1,3 +1,48 @@
+# blueterra (development version)
+
+## Behaviour changes
+
+* `positive_depth = TRUE` in `derive_terrain()` and `derive_metric_stack()`
+  now takes effect. It was accepted but ignored, so aspect, northness,
+  eastness, and hillshade were reversed for positive-depth rasters. Metrics
+  that depend on the sign of the surface (aspect, northness, eastness,
+  hillshade, TPI, BPI, curvature) are now computed on the negated raster; the
+  `bathy` layer is returned as supplied.
+* The `"default"` metric stack no longer includes `tpi`. The 3 x 3 BPI, which
+  includes the focal cell, equals 8/9 of TPI, so the two layers were perfectly
+  correlated and double-counted in PCA. Add `"tpi"` to `metrics` to keep it.
+* `set_depth_positive()`, `set_depth_negative()`, and `positive_depth = TRUE`
+  in `depth_filter()`, `summarize_depth_bands()`, and `prepare_bathy()` no
+  longer take absolute values, which folded land above the datum into the
+  seafloor (+3 m became a depth of 3 m). They now negate the raster when its
+  convention differs from the requested one. The convention is inferred when
+  all values share a sign; a raster with both signs needs the new
+  `input_convention` argument (`"elevation"` or `"depth"`) and otherwise
+  gives an error.
+* `sample_transects()` and `extract_cross_sections()` now sample multi-part
+  transects, such as those clipped by a concave zone, only along their parts;
+  points in the gaps are dropped and a new `part` column is returned.
+  Previously the first and last vertices were joined, so samples were taken
+  outside the zone. Bent lines are now sampled along their vertices rather
+  than along the chord.
+
+## Bug fixes
+
+* `%||%` is now imported from rlang. The package used it without defining or
+  importing it, so plotting, `summarize_cross_sections()`, and
+  `plot_depth_profile()` failed on R versions before 4.4.0, although
+  `DESCRIPTION` declares R >= 4.1.
+* `balance_samples()` returned wrong rows for groups with a single row,
+  because `sample()` on a single index k draws from 1:k.
+* `derive_curvature()` no longer returns `NA` when only a diagonal neighbour,
+  which carries no weight in the four-neighbour index, is missing.
+* `balance_samples()` and `sample_terrain_cells()` now apply `seed` to the call
+  only and leave the session's random-number state unchanged (withr is a new
+  dependency).
+* Requesting both `"bpi"` and `"multiscale_bpi"`, or any metric twice, in
+  `derive_metric_stack()` no longer produces duplicate layers.
+* `citation("blueterra")` now reports the package title and installed version.
+
 # blueterra 0.2.0
 
 * Corrected map-unit annular BPI kernels to use independent x and y cell
