@@ -28,8 +28,13 @@ requested.}
 
 \item{neighbors}{Neighborhood passed to \code{terra::terrain()}.}
 
-\item{positive_depth}{Optional logical documenting the input sign convention.
-Metric values are not sign-flipped unless a specific function says so.}
+\item{positive_depth}{Optional logical giving the input sign convention.
+\code{TRUE} means larger values are deeper (positive-down depth). Metrics that
+depend on the sign of the surface (aspect, northness, eastness, hillshade,
+TPI, BPI, and curvature) are then computed on the negated raster, so they
+follow the usual elevation convention: aspect faces downslope, hillshade
+shows the seafloor relief, and positive BPI marks crests. The \code{bathy}
+layer is returned as supplied. \code{FALSE} or \code{NULL} use the raster as stored.}
 
 \item{filename}{Optional output raster path.}
 

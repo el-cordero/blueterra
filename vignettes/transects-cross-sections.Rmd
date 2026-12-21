@@ -20,7 +20,7 @@ Transects turn a bathymetric raster into cross-sectional profiles. They are
 useful for showing terraces, escarpments, slope breaks, and cross-shelf
 gradients that are not always obvious from cell-by-cell terrain metrics.
 
-## Data and Surface Orientation
+## Data and surface orientation
 
 ```{r data}
 bathy <- read_bathy(blueterra_example("hitw"))
@@ -42,7 +42,7 @@ is better defined. Its `orientation_resultant_length` records aspect-vector
 concentration: values near one indicate a stable common direction, whereas
 values near zero indicate cancelling aspects and an unstable mean angle.
 
-## Automatic Transect Orientation
+## Automatic transect orientation
 
 ```{r automatic}
 transects <- make_transects(
@@ -74,7 +74,7 @@ surface-derived direction. A weak value calls for a manual angle or the
 bounding-box orientation rather than a precise interpretation of the estimated
 mean aspect.
 
-## Manual Angle Override
+## Manual angle override
 
 Manual angles remain useful when transects need to match survey design, a
 predefined grid, or a known field orientation.
@@ -89,7 +89,7 @@ manual_transects <- make_transects(
 manual_transects[, c("transect_id", "angle_deg", "angle_source")]
 ```
 
-## Sampling Cross-Sections
+## Sampling cross-sections
 
 `sample_transects()` extracts raster values at regular positions along each
 line. `extract_cross_sections()` is an alias for the same operation when the
@@ -128,7 +128,7 @@ before plotting. The mean profile uses `mean_profile_na_rm = TRUE` by default,
 so it continues across the full available distance range instead of stopping
 where the shortest transect ends.
 
-## Single-Transect Profile
+## Single-transect profile
 
 ```{r profile, eval=requireNamespace("ggplot2", quietly = TRUE), fig.alt="Bathymetric profile along a single transect."}
 one <- samples[samples$transect_id == samples$transect_id[1], ]
@@ -141,7 +141,7 @@ plot_depth_profile(
 )
 ```
 
-## Metric Profiles
+## Metric profiles
 
 The same plotting functions work with derived metrics. When both bathymetry and
 a metric are sampled together, `plot_depth_profile()` can draw the metric value

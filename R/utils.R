@@ -68,6 +68,15 @@ combine_rasters <- function(layers) {
   out
 }
 
+# Evaluate `code` with a temporary seed so the caller's random-number state
+# is left as it was. With `seed = NULL`, `code` uses the current state.
+with_optional_seed <- function(seed, code) {
+  if (is.null(seed)) {
+    return(code)
+  }
+  withr::with_seed(seed, code)
+}
+
 first_layer <- function(x) {
   x <- as_bathy(x, check = TRUE)
   if (terra::nlyr(x) > 1) {

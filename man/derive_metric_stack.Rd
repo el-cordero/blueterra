@@ -28,8 +28,13 @@ requested.}
 
 \item{neighbors}{Neighborhood passed to \code{terra::terrain()}.}
 
-\item{positive_depth}{Optional logical documenting the input sign convention.
-Metric values are not sign-flipped unless a specific function says so.}
+\item{positive_depth}{Optional logical giving the input sign convention.
+\code{TRUE} means larger values are deeper (positive-down depth). Metrics that
+depend on the sign of the surface (aspect, northness, eastness, hillshade,
+TPI, BPI, and curvature) are then computed on the negated raster, so they
+follow the usual elevation convention: aspect faces downslope, hillshade
+shows the seafloor relief, and positive BPI marks crests. The \code{bathy}
+layer is returned as supplied. \code{FALSE} or \code{NULL} use the raster as stored.}
 
 \item{filename}{Optional output raster path.}
 
@@ -45,8 +50,19 @@ Computes selected metrics and returns them as a named raster stack.
 }
 \details{
 \code{"default"} currently expands to bathymetry, slope, aspect, northness,
-eastness, hillshade, roughness, TRI, TPI, fine BPI, broad BPI, curvature, and
-surface-area ratio. All metrics are derived locally from the supplied raster.
+eastness, hillshade, roughness, TRI, fine (3 x 3) BPI, broad (11 x 11) BPI,
+curvature, and surface-area ratio. All metrics are derived locally from the
+supplied raster.
+
+TPI is not in the default stack because the 3 x 3 BPI, which includes the
+focal cell, equals 8/9 of \code{terra}'s eight-neighbour TPI: the two layers are
+perfectly correlated and would be counted twice in PCA or other multivariate
+summaries. Request \code{"tpi"} explicitly when it is needed. Roughness and TRI
+are also strongly correlated on most surfaces; check
+\code{\link[=terrain_correlation]{terrain_correlation()}} before using both as predictors.
+
+\code{"multiscale_bpi"} is an alias of \code{"bpi"}; each metric is computed once even
+if it is requested more than once.
 }
 \examples{
 bathy <- read_bathy(blueterra_example("bathy"))

@@ -20,5 +20,5 @@
 #' area, or buffering operations depend on linear units.
 #'
 #' @keywords internal
-#' @importFrom rlang .data
+#' @importFrom rlang .data %||%
 "_PACKAGE"

@@ -16,7 +16,8 @@ size when \code{replace = FALSE}.}
 
 \item{replace}{Logical. Sample with replacement.}
 
-\item{seed}{Optional random seed.}
+\item{seed}{Optional random seed. It is used for this call only; the
+session's random-number state is left unchanged.}
 }
 \value{
 A tibble.

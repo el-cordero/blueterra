@@ -27,7 +27,7 @@ bathy <- read_bathy(blueterra_example("hitw"))
 prepared <- prepare_bathy(bathy, depth_range = c(-220, -25), smooth = TRUE)
 ```
 
-## Slope, Aspect, and Orientation
+## Slope, aspect, and orientation
 
 Slope and aspect describe local orientation. Aspect is circular, so northness
 and eastness convert it into two linear components that can be summarized in
@@ -53,7 +53,7 @@ plot_metric(
 )
 ```
 
-## Roughness, TRI, Rugosity, and Surface Area
+## Roughness, TRI, rugosity, and surface area
 
 These metrics describe local relief variability. Their values change with grid
 resolution and focal-window size, so windows should be chosen to match the
@@ -101,7 +101,7 @@ plot_metric(
 )
 ```
 
-## BPI, TPI, and Scale
+## BPI, TPI, and scale
 
 BPI and TPI compare a cell with its neighborhood. For elevation-like negative
 bathymetry, positive BPI means a cell has a higher stored value than its
@@ -162,7 +162,7 @@ plot_metric(
 )
 ```
 
-## Methodological Background and Related Software
+## Methodological background and related software
 
 Lindsay (2016, <https://doi.org/10.1016/j.cageo.2016.07.003>) provides a
 concise geomorphometric software and terrain-analysis reference through the
