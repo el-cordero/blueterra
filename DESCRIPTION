@@ -1,6 +1,6 @@
 Package: blueterra
 Title: Process-Oriented Geomorphometry for Submerged Terrain
-Version: 0.2.0.9000
+Version: 0.3.0
 Authors@R: c(
     person("Elvin", "Cordero",
            email = "elvin.cordero@seamountgeo.com",

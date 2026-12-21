@@ -1,4 +1,4 @@
-# blueterra (development version)
+# blueterra 0.3.0
 
 ## Behaviour changes
 
@@ -42,6 +42,8 @@
 * Requesting both `"bpi"` and `"multiscale_bpi"`, or any metric twice, in
   `derive_metric_stack()` no longer produces duplicate layers.
 * `citation("blueterra")` now reports the package title and installed version.
+* Rewrote the README and website. The "Visual proof" article is now the
+  "Figure gallery".
 
 # blueterra 0.2.0
 
