@@ -2,61 +2,65 @@ url: https://el-cordero.github.io/blueterra/
 
 template:
   bootstrap: 5
-  bootswatch: flatly
   light-switch: true
   bslib:
-    primary: "#005f73"
+    primary: "#0e5c63"
+    body-color: "#22303a"
+    link-color: "#0e5c63"
+    navbar-bg: "#ffffff"
+    border-radius: "3px"
+    font-size-base: "1.0625rem"
     base_font:
-      google: "Source Sans 3"
+      google: "Public Sans"
     heading_font:
-      google: "Source Sans 3"
+      google: "Source Serif 4"
     code_font:
-      google: "Source Code Pro"
+      google: "IBM Plex Mono"
 
 home:
-  title: "blueterra"
-  description: "Process-oriented geomorphometry for submerged terrain."
-  strip_header: false
+  title: "blueterra: terrain metrics for bathymetry in R"
+  description: >
+    Compute terrain metrics from bathymetry rasters and summarize them by
+    zone, depth band, transect, and isobath corridor.
+  sidebar:
+    structure: [links, license, citation, authors, dev]
 
 navbar:
   structure:
-    left: [intro, reference, articles, visual-proof, news]
-    right: [search, cran, github]
+    left: [intro, reference, articles, news]
+    right: [search, cran, github, lightswitch]
   components:
     intro:
-      text: "Get started"
+      text: Get started
       href: articles/blueterra.html
-    reference:
-      text: "Reference"
-      href: reference/index.html
     articles:
-      text: "Articles"
+      text: Articles
       menu:
-      - text: "User-supplied rasters"
+      - text: Working with your own rasters
         href: articles/user-supplied-rasters.html
-      - text: "Terrain metrics"
+      - text: Terrain metrics
         href: articles/terrain-metrics.html
-      - text: "Process groups"
+      - text: Process groups
         href: articles/process-groups.html
-      - text: "Transects and cross-sections"
+      - text: Transects and cross-sections
         href: articles/transects-cross-sections.html
-      - text: "Isobath corridors"
+      - text: Isobath corridors
         href: articles/isobath-corridors.html
-      - text: "Custom metrics and process groups"
+      - text: Custom metrics and process groups
         href: articles/custom-metrics-process-groups.html
-    visual-proof:
-      text: "Visual proof"
-      href: articles/visual-proof.html
+      - text: -------
+      - text: Figure gallery
+        href: articles/visual-proof.html
     news:
-      text: "News"
+      text: Changelog
       href: news/index.html
     cran:
-      text: "CRAN"
+      text: CRAN
       href: https://CRAN.R-project.org/package=blueterra
     github:
       icon: fab fa-github
       href: https://github.com/el-cordero/blueterra
-      aria-label: GitHub
+      aria-label: Source code on GitHub
 
 reference:
 - title: "Input and validation"
@@ -174,8 +178,8 @@ reference:
   - plot_terrain_summary
 
 articles:
-- title: "Workflows"
-  navbar: "Articles"
+- title: "Articles"
+  navbar: ~
   contents:
   - blueterra
   - user-supplied-rasters

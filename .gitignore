@@ -16,7 +16,6 @@ __pycache__/
 *_cache/
 *_files/
 docs/
-pkgdown/
 revdep/
 renv/library/
 renv/staging/

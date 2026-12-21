@@ -1,8 +1,8 @@
 ---
-title: "Working with user-supplied rasters"
+title: "Working with your own rasters"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Working with user-supplied rasters}
+  %\VignetteIndexEntry{Working with your own rasters}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -20,7 +20,7 @@ library(terra)
 `terra::SpatRaster`. Region, datum, grid resolution, and depth sign convention
 stay visible in the analysis code because those choices affect interpretation.
 
-## Raster Paths and SpatRasters
+## Raster paths and SpatRasters
 
 ```{r path}
 path <- blueterra_example("hoyo")
@@ -36,7 +36,7 @@ bathy_info(hoyo)
 `read_bathy()` is the local file reader. `as_bathy()` is useful when functions
 need to accept either file paths or raster objects.
 
-## Vector Inputs
+## Vector inputs
 
 Use `terra::vect()` for local vector files. Functions that take zones, masks,
 or transect boundaries also accept a local vector path.
@@ -72,7 +72,7 @@ projected <- project_bathy(coarse_template, terra::crs(hoyo))
 class(projected)
 ```
 
-## Depth Convention
+## Depth convention
 
 Bathymetric rasters are commonly stored as negative elevation or positive
 depth. `blueterra` preserves the stored convention unless conversion is
@@ -95,7 +95,7 @@ summarize_depth_bands(
 )
 ```
 
-## Visual Check
+## Visual check
 
 The first map should show the measured bathymetric surface and the relief
 structure that will influence slope, position, and curvature metrics.

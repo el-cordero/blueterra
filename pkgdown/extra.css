@@ -1,0 +1,321 @@
+/*
+  Site styles shared by blueterra and bluertopo.
+
+  The palette borrows from nautical charts: white for open water, a pale
+  sounding blue behind code, slate ink, and chart magenta, which charts
+  reserve for cautions, used here only for cautions and focus rings.
+  Each package sets its own accent below.
+*/
+
+:root,
+[data-bs-theme="light"] {
+  --bt-accent: #0e5c63;
+  --bt-ink: #22303a;
+  --bt-heading: #12324a;
+  --bt-muted: #5b6b76;
+  --bt-sounding: #eef5f9;
+  --bt-sounding-rule: #b9d4e3;
+  --bt-magenta: #a3197d;
+  --bt-rule: #d5dee4;
+  --bt-page: #ffffff;
+}
+
+[data-bs-theme="dark"] {
+  --bt-accent: #7cc3c7;
+  --bt-ink: #d8e2e8;
+  --bt-heading: #eef4f7;
+  --bt-muted: #98a9b4;
+  --bt-sounding: #142834;
+  --bt-sounding-rule: #2f4d5e;
+  --bt-magenta: #e47bc4;
+  --bt-rule: #2c3f4b;
+  --bt-page: #0f1e28;
+}
+
+body {
+  background-color: var(--bt-page);
+  color: var(--bt-ink);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Type: serif headings on a 1.25-ish scale, sans body, generous measure */
+
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4 {
+  font-family: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  font-weight: 600;
+  color: var(--bt-heading);
+  letter-spacing: -0.005em;
+}
+
+h1, .h1 { font-size: 2.25rem; line-height: 1.15; }
+h2, .h2 { font-size: 1.5rem; line-height: 1.25; margin-top: 2.5rem; margin-bottom: 0.75rem; }
+h3, .h3 { font-size: 1.2rem; line-height: 1.3; margin-top: 1.75rem; }
+h4, .h4 { font-size: 1.05rem; margin-top: 1.5rem; }
+
+main p,
+main li,
+main dd {
+  line-height: 1.6;
+  max-width: 70ch;
+}
+
+main .page-header {
+  border-bottom: 1px solid var(--bt-rule);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+a {
+  color: var(--bt-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--bt-accent);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bt-magenta);
+  outline-offset: 2px;
+}
+
+/* Navbar: quiet, white, one hairline */
+
+.navbar {
+  background-color: var(--bt-page) !important;
+  border-bottom: 1px solid var(--bt-rule);
+  box-shadow: none;
+  --bs-navbar-color: var(--bt-ink);
+  --bs-navbar-hover-color: var(--bt-accent);
+  --bs-navbar-active-color: var(--bt-heading);
+  --bs-navbar-brand-color: var(--bt-heading);
+  --bs-navbar-brand-hover-color: var(--bt-accent);
+}
+
+.navbar .navbar-brand {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--bt-heading);
+}
+
+.navbar .nav-link,
+.navbar .dropdown-toggle {
+  color: var(--bt-ink);
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+  color: var(--bt-accent);
+}
+
+.navbar .nav-item.active > .nav-link,
+.navbar .nav-link.active {
+  color: var(--bt-heading);
+  background-color: transparent !important;
+  box-shadow: inset 0 -2px 0 var(--bt-accent);
+}
+
+.navbar .nav-text,
+.navbar small.text-muted {
+  color: var(--bt-muted) !important;
+}
+
+.navbar .dropdown-menu {
+  border: 1px solid var(--bt-rule);
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.navbar .dropdown-header {
+  color: var(--bt-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.navbar-toggler {
+  border-color: var(--bt-rule);
+}
+
+/* Code: pale sounding blue, a thin rule on the left, no rounded card look */
+
+pre,
+div.sourceCode pre {
+  background-color: var(--bt-sounding);
+  border: 0;
+  border-left: 3px solid var(--bt-sounding-rule);
+  border-radius: 0;
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+div.sourceCode {
+  background-color: transparent;
+  border: 0;
+}
+
+p code,
+li code,
+td code,
+dd code {
+  background-color: var(--bt-sounding);
+  color: inherit;
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+  font-size: 0.88em;
+}
+
+a code {
+  color: var(--bt-accent);
+}
+
+/* Function links inside code read as code; underline only on hover */
+pre a,
+a:has(> code) {
+  text-decoration: none;
+}
+
+pre a:hover,
+a:has(> code):hover {
+  text-decoration: underline;
+}
+
+/* Tables: hairlines only */
+
+main table {
+  border-collapse: collapse;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+main table th {
+  font-weight: 600;
+  color: var(--bt-heading);
+  border-bottom: 1px solid var(--bt-heading);
+}
+
+main table td,
+main table th {
+  padding: 0.4rem 0.9rem 0.4rem 0;
+  vertical-align: top;
+}
+
+main table td {
+  border-bottom: 1px solid var(--bt-rule);
+}
+
+main .table > :not(caption) > * > * {
+  background-color: transparent;
+}
+
+/* Figures: plain, with captions set like chart labels (italic serif) */
+
+main img {
+  max-width: 100%;
+  height: auto;
+}
+
+main figure,
+main .figure {
+  margin: 1.5rem 0 2rem;
+}
+
+main figcaption,
+main .caption,
+main p.caption,
+.bt-figure-note {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--bt-muted);
+  margin-top: 0.5rem;
+  max-width: 70ch;
+}
+
+/* Home page */
+
+.bt-lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--bt-heading);
+  max-width: 34em;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.bt-hero {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.bt-hero img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--bt-rule);
+  background: #ffffff;
+}
+
+/* Caution: the one place magenta appears, as on a chart */
+
+.bt-caution {
+  border-left: 3px solid var(--bt-magenta);
+  padding: 0.1rem 0 0.1rem 1rem;
+  margin: 1.5rem 0;
+  max-width: 70ch;
+}
+
+.bt-caution strong:first-child {
+  color: var(--bt-magenta);
+}
+
+/* Sidebar and footer */
+
+aside h2,
+aside .h2 {
+  font-size: 1.05rem;
+  margin-top: 1.5rem;
+}
+
+aside .list-unstyled li,
+aside li {
+  font-size: 0.95rem;
+}
+
+footer {
+  border-top: 1px solid var(--bt-rule);
+  color: var(--bt-muted);
+  font-size: 0.9rem;
+}
+
+/* Reference index */
+
+.ref-index h3,
+.section.level2 > h2 {
+  scroll-margin-top: 5rem;
+}
+
+dl dt {
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  h1, .h1 { font-size: 1.9rem; }
+  .bt-lead { font-size: 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+
+/* pkgdown can emit empty highlighted spans that render as blank lines */
+div.sourceCode pre {
+  min-height: 0 !important;
+}
+
+div.sourceCode pre code span:empty {
+  display: none;
+}
