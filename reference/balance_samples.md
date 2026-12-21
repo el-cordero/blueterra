@@ -30,7 +30,8 @@ balance_samples(data, group, n = NULL, replace = FALSE, seed = NULL)
 
 - seed:
 
-  Optional random seed.
+  Optional random seed. It is used for this call only; the session's
+  random-number state is left unchanged.
 
 ## Value
 

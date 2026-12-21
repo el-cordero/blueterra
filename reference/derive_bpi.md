@@ -89,6 +89,12 @@ y-cell resolutions when cells are not square. At raster edges and next
 to missing cells, BPI uses the available cells in its partial focal
 support; a missing focal value remains missing.
 
+Because the square window includes the focal cell, a 3 x 3 BPI equals
+8/9 of
+[`derive_tpi()`](https://el-cordero.github.io/blueterra/reference/derive_slope.md),
+which compares each cell with its eight neighbours. Use one or the
+other, not both, as predictors.
+
 ## See also
 
 `derive_multiscale_bpi()`,

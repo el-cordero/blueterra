@@ -11,7 +11,7 @@ supports custom raster metrics when they share the same grid geometry as
 the metric stack they extend. Custom process groups then document how
 those layers should be organized and interpreted.
 
-## Base Metrics
+## Base metrics
 
 ``` r
 
@@ -27,7 +27,7 @@ names(metrics)
 #> [1] "slope_deg" "tri"       "bpi_3x3"   "bpi_11x11" "curvature"
 ```
 
-## Expression-Based Metrics
+## Expression-based metrics
 
 Quoted expressions are evaluated with raster layers available by name.
 Character strings are not evaluated as code.
@@ -53,7 +53,7 @@ slope_tri
 #> max value   :     1759.994854
 ```
 
-## Function-Based Metrics
+## Function-based metrics
 
 Functions are useful when a metric requires several operations or
 parameters. The function must return a single-layer
@@ -86,7 +86,7 @@ relief_position
 #> max value   :             26.458204
 ```
 
-## Add Layers to a Stack
+## Add layers to a stack
 
 ``` r
 
@@ -116,7 +116,7 @@ plot_metric(
 ![Custom slope-TRI metric over hillshaded
 bathymetry.](custom-metrics-process-groups_files/figure-html/custom-map-1.png)
 
-## Custom Catalog Rows
+## Custom catalog rows
 
 Catalog rows explain what a metric is, how it was produced, which group
 it belongs to, and how it should be interpreted.
@@ -168,7 +168,7 @@ custom_rows
 #> #   scale_sensitive <lgl>, interpretation_notes <chr>
 ```
 
-## Assign Custom Process Groups
+## Assign custom process groups
 
 ``` r
 
@@ -213,7 +213,7 @@ Custom group names should describe terrain form or analysis design. They
 should not imply a direct ecological or oceanographic process unless
 that link is validated independently.
 
-## Rename External Layers
+## Rename external layers
 
 Imported rasters often arrive with names that are readable to the
 analyst but not stable enough for programmatic grouping.

@@ -11,7 +11,7 @@ are useful for showing terraces, escarpments, slope breaks, and
 cross-shelf gradients that are not always obvious from cell-by-cell
 terrain metrics.
 
-## Data and Surface Orientation
+## Data and surface orientation
 
 ``` r
 
@@ -37,7 +37,7 @@ concentration: values near one indicate a stable common direction,
 whereas values near zero indicate cancelling aspects and an unstable
 mean angle.
 
-## Automatic Transect Orientation
+## Automatic transect orientation
 
 ``` r
 
@@ -85,7 +85,7 @@ useful surface-derived direction. A weak value calls for a manual angle
 or the bounding-box orientation rather than a precise interpretation of
 the estimated mean aspect.
 
-## Manual Angle Override
+## Manual angle override
 
 Manual angles remain useful when transects need to match survey design,
 a predefined grid, or a known field orientation.
@@ -112,7 +112,7 @@ manual_transects[, c("transect_id", "angle_deg", "angle_source")]
 #>               ...
 ```
 
-## Sampling Cross-Sections
+## Sampling cross-sections
 
 [`sample_transects()`](https://el-cordero.github.io/blueterra/reference/sample_transects.md)
 extracts raster values at regular positions along each line.
@@ -176,7 +176,7 @@ uses `mean_profile_na_rm = TRUE` by default, so it continues across the
 full available distance range instead of stopping where the shortest
 transect ends.
 
-## Single-Transect Profile
+## Single-transect profile
 
 ``` r
 
@@ -193,7 +193,7 @@ plot_depth_profile(
 ![Bathymetric profile along a single
 transect.](transects-cross-sections_files/figure-html/profile-1.png)
 
-## Metric Profiles
+## Metric profiles
 
 The same plotting functions work with derived metrics. When both
 bathymetry and a metric are sampled together,

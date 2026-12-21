@@ -39,7 +39,8 @@ sample_terrain_cells(
 
 - seed:
 
-  Optional random seed used before sampling.
+  Optional random seed used for this call only; the session's
+  random-number state is left unchanged.
 
 ## Value
 

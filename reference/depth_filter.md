@@ -11,14 +11,25 @@ depth_filter(
   depth_range,
   positive_depth = NULL,
   filename = "",
-  overwrite = FALSE
+  overwrite = FALSE,
+  input_convention = NULL
 )
 
 invert_depth(x, filename = "", overwrite = FALSE)
 
-set_depth_positive(x, filename = "", overwrite = FALSE)
+set_depth_positive(
+  x,
+  filename = "",
+  overwrite = FALSE,
+  input_convention = NULL
+)
 
-set_depth_negative(x, filename = "", overwrite = FALSE)
+set_depth_negative(
+  x,
+  filename = "",
+  overwrite = FALSE,
+  input_convention = NULL
+)
 ```
 
 ## Arguments
@@ -34,9 +45,9 @@ set_depth_negative(x, filename = "", overwrite = FALSE)
 
 - positive_depth:
 
-  Optional logical. If `TRUE`, filtering is applied to absolute depth
-  values. If `FALSE` or `NULL`, filtering is applied to the stored
-  raster values.
+  Optional logical. If `TRUE`, `depth_range` is given as positive depths
+  and each cell is compared with its positive depth. If `FALSE` or
+  `NULL`, filtering is applied to the stored raster values.
 
 - filename:
 
@@ -45,6 +56,16 @@ set_depth_negative(x, filename = "", overwrite = FALSE)
 - overwrite:
 
   Logical. Allow overwriting `filename`.
+
+- input_convention:
+
+  Optional sign convention of `x`: `"elevation"` when negative values
+  are below the vertical datum (land, if present, is positive), or
+  `"depth"` when positive values are depths (land, if present, is
+  negative). When `NULL`, the convention is inferred from the value
+  range: a raster with no positive values is treated as elevation and
+  one with no negative values as depth. A raster with both signs, such
+  as topobathymetry that includes land, requires an explicit value.
 
 ## Value
 
@@ -55,6 +76,12 @@ A
 
 `depth_filter()` does not flip signs. Use `set_depth_positive()`,
 `set_depth_negative()`, or `invert_depth()` for explicit sign changes.
+
+`set_depth_positive()` and `set_depth_negative()` negate the raster when
+its convention differs from the requested one and otherwise return it
+unchanged. They do not take absolute values: in a raster that includes
+land, a cell 3 m above the datum becomes a depth of -3, not 3, so land
+is not folded into the seafloor.
 
 ## See also
 

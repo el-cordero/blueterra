@@ -1,273 +1,93 @@
 # blueterra
 
-[![R-CMD-check](https://github.com/el-cordero/blueterra/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/el-cordero/blueterra/actions/workflows/R-CMD-check.yaml)
-[![pkgdown](https://github.com/el-cordero/blueterra/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/el-cordero/blueterra/actions/workflows/pkgdown.yaml)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/blueterra)](https://CRAN.R-project.org/package=blueterra)
-[![License:
-MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/el-cordero/blueterra/blob/main/LICENSE.md)
+blueterra computes terrain metrics from bathymetry rasters and
+summarizes them by zone, depth band, transect, and isobath corridor.
 
-`blueterra` is an R package for geomorphometric analysis of submerged
-terrain. It works from user-supplied bathymetric or elevation rasters
-and provides workflows for deriving terrain metrics, organizing metrics
-into process-oriented groups, and summarizing seafloor structure across
-polygons, transects, depth bands, and isobath corridors.
+It reads any raster that terra can open. The examples use multibeam
+bathymetry from two sites on the shelf margin off La Parguera, Puerto
+Rico.
 
-For a complete worked example using the installed example rasters, see
-the [Get Started
-article](https://el-cordero.github.io/blueterra/articles/blueterra.html).
+![Hillshaded bathymetry of the southwest Puerto Rico shelf margin, with
+the El Hoyo and Hole-in-the-Wall sampling rectangles and close-ups of
+each site.](reference/figures/study-area-pr-southwest-shelf-margin.png)
 
-Full documentation and articles are available at
-<https://el-cordero.github.io/blueterra/>.
+The example sites, El Hoyo and Hole-in-the-Wall, on the shelf margin
+southwest of Puerto Rico. Depths run from about 15 m on the shelf to 430
+m on the slope.
 
 ## Installation
-
-Install the released version from CRAN:
 
 ``` r
 
 install.packages("blueterra")
 ```
 
-The development version is available from GitHub:
+The development version is on GitHub:
 
 ``` r
 
-install.packages("remotes")
-remotes::install_github("el-cordero/blueterra")
+# install.packages("pak")
+pak::pak("el-cordero/blueterra")
 ```
 
-From a local source checkout:
+## Example
 
-``` r
-
-install.packages("path/to/blueterra", repos = NULL, type = "source")
-```
-
-## Example Data
-
-The installed examples are reduced from analysis rasters and sampling
-rectangles used to test terrain workflows on real shelf-margin
-morphology. They are compact enough for package examples, but they
-retain depth gradients, slope breaks, local relief, and
-sampling-rectangle geometry.
+Slope, rugosity, and bathymetric position inside the Hole-in-the-Wall
+sampling rectangle:
 
 ``` r
 
 library(blueterra)
-library(terra)
 
-hitw <- read_bathy(blueterra_example("hitw"))
-hoyo <- read_bathy(blueterra_example("hoyo"))
-slope <- read_bathy(blueterra_example("slope"))
-rectangles <- terra::vect(blueterra_example("sampling_rectangles"))
+bathy <- read_bathy(blueterra_example("hitw"))
+sites <- terra::vect(blueterra_example("sampling_rectangles"))
+hitw <- sites[sites$site_id == "hitw", ]
 
-hitw_rect <- rectangles[rectangles$site_id == "hitw", ]
-```
+prepared <- prepare_bathy(bathy, depth_range = c(-220, -25), smooth = TRUE)
+metrics <- derive_terrain(prepared, metrics = c("slope", "rugosity", "bpi"))
+names(metrics)
+#> [1] "slope_deg"        "rugosity_vrm_3x3" "bpi_3x3"          "bpi_11x11"
 
-``` r
-
-examples <- blueterra_examples()
-examples$path <- basename(examples$path)
-examples
-#> # A tibble: 6 × 8
-#>   name                path     type  description crs    nrow  ncol feature_count
-#>   <chr>               <chr>    <chr> <chr>       <chr> <dbl> <dbl>         <dbl>
-#> 1 hitw                lapargu… rast… Reduced Ho… +pro…    75    75            NA
-#> 2 hoyo                lapargu… rast… Reduced El… +pro…   123   124            NA
-#> 3 slope               lapargu… rast… Aggregated… +pro…    90   190            NA
-#> 4 sampling_rectangles lapargu… vect… Sampling r… +pro…    NA    NA             3
-#> 5 synthetic_bathy     synthet… rast… Synthetic … +pro…    60    60            NA
-#> 6 synthetic_zones     synthet… vect… Synthetic … +pro…    NA    NA             2
-```
-
-## Quick Start
-
-This compact workflow reads Hole-in-the-Wall bathymetry, checks the
-raster assumptions, prepares the surface, derives a focused terrain
-stack, and summarizes metrics inside the sampling rectangle.
-
-``` r
-
-bathy_info(hitw)
-#> # A tibble: 1 × 13
-#>   layer    nrow  ncol ncell    xmin   xmax   ymin   ymax  xres  yres   min   max
-#>   <chr>   <dbl> <dbl> <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl> <dbl> <dbl> <dbl>
-#> 1 bathy_m    75    75  5625 137474. 1.38e5 2.06e5 2.06e5  4.00  4.00 -269. -16.6
-#> # ℹ 1 more variable: crs <chr>
-
-hitw_prepared <- prepare_bathy(
-  hitw,
-  depth_range = c(-220, -25),
-  smooth = TRUE,
-  smooth_window = 3
-)
-
-hitw_metrics <- derive_terrain(
-  hitw_prepared,
-  metrics = c("slope", "aspect", "northness", "eastness", "tri", "rugosity",
-              "bpi", "curvature", "surface_area_ratio")
-)
-
-terrain_summary <- summarize_terrain(
-  hitw_metrics,
-  hitw_rect,
-  fun = c("mean", "sd", "min", "max")
-)
-
-names(hitw_metrics)
-#>  [1] "slope_deg"          "aspect_deg"         "northness"         
-#>  [4] "eastness"           "tri"                "rugosity_vrm_3x3"  
-#>  [7] "bpi_3x3"            "bpi_11x11"          "curvature"         
-#> [10] "surface_area_ratio"
-terrain_summary[, c("site_id", "site_name", "slope_deg_mean", "bpi_3x3_mean")]
+summary <- summarize_terrain(metrics, hitw, fun = c("mean", "sd"))
+summary[, c("site_name", "slope_deg_mean", "rugosity_vrm_3x3_mean", "bpi_3x3_mean")]
 #> # A tibble: 1 × 4
-#>   site_id site_name        slope_deg_mean bpi_3x3_mean
-#>   <chr>   <chr>                     <dbl>        <dbl>
-#> 1 hitw    Hole-in-the-Wall           50.9      0.00568
+#>   site_name        slope_deg_mean rugosity_vrm_3x3_mean bpi_3x3_mean
+#>   <chr>                     <dbl>                 <dbl>        <dbl>
+#> 1 Hole-in-the-Wall           50.9               0.00558      0.00568
 ```
 
-Depth sign conventions are preserved unless conversion is requested
-explicitly. The example rasters are stored as negative elevation, so
-larger numeric values are shallower and smaller values are deeper.
+**Check the depth sign.** The example rasters store depth as negative
+elevation, so deeper water is more negative. If your raster stores
+positive depth, pass `positive_depth = TRUE` to
+[`derive_terrain()`](https://el-cordero.github.io/blueterra/reference/derive_terrain.md)
+so that aspect, hillshade, and BPI follow the elevation convention.
 
-Square BPI windows are expressed in cells and include the focal cell.
-Annular BPI radii are expressed in map units, require a projected CRS,
-and use each raster axis’s own cell dimension. BPI and VRM-style
-rugosity use available focal support at raster edges and along
-missing-data boundaries; the outermost derivative cells can still be
-missing. Normalized BPI returns `NA` when its focal support has zero
-variance or no usable values.
+## What it covers
 
-For boundary-sensitive polygon summaries, set `exact = TRUE` when the
-optional `exactextractr` dependency is available. This uses
-raster–polygon coverage fractions to weight means, population standard
-deviations, medians, sums, and effective cell counts; minima and maxima
-use positively intersected cells.
+| Task | Main functions |
+|:---|:---|
+| Read and check rasters | [`read_bathy()`](https://el-cordero.github.io/blueterra/reference/read_bathy.md), [`validate_bathy()`](https://el-cordero.github.io/blueterra/reference/validate_bathy.md), [`check_bathy_crs()`](https://el-cordero.github.io/blueterra/reference/check_bathy_crs.md) |
+| Prepare a surface | [`prepare_bathy()`](https://el-cordero.github.io/blueterra/reference/prepare_bathy.md), [`smooth_bathy()`](https://el-cordero.github.io/blueterra/reference/smooth_bathy.md), [`depth_filter()`](https://el-cordero.github.io/blueterra/reference/depth_filter.md) |
+| Terrain metrics | [`derive_terrain()`](https://el-cordero.github.io/blueterra/reference/derive_terrain.md), [`derive_slope()`](https://el-cordero.github.io/blueterra/reference/derive_slope.md), [`derive_bpi()`](https://el-cordero.github.io/blueterra/reference/derive_bpi.md), [`derive_rugosity()`](https://el-cordero.github.io/blueterra/reference/derive_slope.md) |
+| Group metrics by process | [`assign_process_groups()`](https://el-cordero.github.io/blueterra/reference/assign_process_groups.md), [`summarize_process_groups()`](https://el-cordero.github.io/blueterra/reference/summarize_process_groups.md) |
+| Transects and cross-sections | [`make_transects()`](https://el-cordero.github.io/blueterra/reference/make_transects.md), [`sample_transects()`](https://el-cordero.github.io/blueterra/reference/sample_transects.md), [`plot_cross_sections()`](https://el-cordero.github.io/blueterra/reference/plot_cross_sections.md) |
+| Isobath corridors | [`make_isobath_corridors()`](https://el-cordero.github.io/blueterra/reference/make_isobath_corridors.md), [`summarize_isobath_terrain()`](https://el-cordero.github.io/blueterra/reference/summarize_isobath_terrain.md) |
+| Zone and depth-band summaries | [`summarize_terrain()`](https://el-cordero.github.io/blueterra/reference/summarize_terrain.md), [`summarize_depth_bands()`](https://el-cordero.github.io/blueterra/reference/summarize_depth_bands.md) |
+| Exploratory analysis | [`terrain_pca()`](https://el-cordero.github.io/blueterra/reference/terrain_pca.md), [`terrain_correlation()`](https://el-cordero.github.io/blueterra/reference/terrain_correlation.md), [`terrain_effect_size()`](https://el-cordero.github.io/blueterra/reference/terrain_effect_size.md) |
 
-## Key Figures
+The [articles](https://el-cordero.github.io/blueterra/articles/) work
+through each task with the example sites, starting with [Get
+started](https://el-cordero.github.io/blueterra/articles/blueterra.html).
 
-Hillshade is used in these figures as visual relief. It helps the reader
-see the terrain form behind contours, vectors, and metric layers; it is
-not a model predictor unless the analyst chooses to include it.
+## Related package
 
-``` r
-
-plot_bathy(
-  slope,
-  contours = TRUE,
-  contour_interval = 25,
-  vectors = rectangles,
-  title = "Slope-Clip Bathymetry",
-  subtitle = "Hillshade, contours, and sampling rectangles"
-)
-```
-
-![Slope-clip bathymetry with hillshade, contours, and sampling
-rectangles.](reference/figures/README-slope-map-1.png)
-
-``` r
-
-plot_metric(
-  hitw_metrics,
-  metric = "slope_deg",
-  bathy = hitw_prepared,
-  contours = TRUE,
-  contour_interval = 25,
-  vectors = hitw_rect,
-  title = "Slope Over Hillshaded Bathymetry",
-  legend_title = "Slope (degrees)"
-)
-```
-
-![Slope metric over hillshaded Hole-in-the-Wall
-bathymetry.](reference/figures/README-metric-map-1.png)
-
-``` r
-
-transects <- make_transects(hitw_rect, spacing = 75, bathy = hitw_prepared)
-cross_sections <- sample_transects(transects, hitw_prepared, n = 12)
-
-plot_cross_sections(
-  cross_sections,
-  value_col = "bathy_m",
-  mean_profile = TRUE,
-  mean_profile_na_rm = TRUE,
-  normalize_distance = FALSE,
-  profile_direction = "top_to_bottom",
-  title = "Bathymetric Cross-Sections",
-  subtitle = "Profiles read from shallow to deep terrain"
-)
-```
-
-![Bathymetric cross-sections oriented from shallow terrain toward deeper
-terrain.](reference/figures/README-profile-and-corridors-1.png)
-
-Surface-derived transects record `orientation_resultant_length`
-alongside the angle and source. Values near one indicate aligned aspect
-vectors; values near zero indicate cancelling aspects and an unreliable
-mean direction, in which case a manual or bounding-box orientation is
-more defensible.
-
-``` r
-
-isobaths <- extract_isobaths(hitw_prepared, depths = c(-50, -80, -120))
-corridors <- make_isobath_corridors(
-  hitw_prepared,
-  depths = c(-50, -80, -120),
-  width = 5
-)
-
-plot_isobath_corridors(
-  corridors,
-  hitw_prepared,
-  isobaths = isobaths,
-  background_contours = FALSE,
-  title = "Isobath Corridors",
-  subtitle = "Black lines show source isobaths; 5 m is the one-sided buffer distance"
-)
-```
-
-![Isobath corridors over hillshaded bathymetry with source
-isobaths.](reference/figures/README-isobath-map-1.png)
-
-Here `width = 5` creates a nominal 10 m full-width corridor around each
-source isobath. Corridors are independent buffers and may overlap, so
-their summaries are not mutually exclusive or additive. The returned
-features record `buffer_distance`, `nominal_corridor_width`, and
-`overlap_policy`.
-
-## Articles
-
-The pkgdown articles carry the full worked examples:
-
-- [Get
-  started](https://el-cordero.github.io/blueterra/articles/blueterra.html)
-- [User-supplied
-  rasters](https://el-cordero.github.io/blueterra/articles/user-supplied-rasters.html)
-- [Terrain
-  metrics](https://el-cordero.github.io/blueterra/articles/terrain-metrics.html)
-- [Process
-  groups](https://el-cordero.github.io/blueterra/articles/process-groups.html)
-- [Transects and
-  cross-sections](https://el-cordero.github.io/blueterra/articles/transects-cross-sections.html)
-- [Isobath
-  corridors](https://el-cordero.github.io/blueterra/articles/isobath-corridors.html)
-- [Custom metrics and process
-  groups](https://el-cordero.github.io/blueterra/articles/custom-metrics-process-groups.html)
-- [Visual
-  proof](https://el-cordero.github.io/blueterra/articles/visual-proof.html)
+[bluertopo](https://el-cordero.github.io/bluer-topo/) downloads NOAA
+BlueTopo bathymetry for US waters and opens it as a terra raster, ready
+for blueterra.
 
 ## Citation
-
-Please cite `blueterra` with the package citation once the release
-metadata are finalized:
 
 ``` r
 
 citation("blueterra")
 ```
-
-## License
-
-`blueterra` is released under the MIT license.

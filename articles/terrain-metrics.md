@@ -18,7 +18,7 @@ bathy <- read_bathy(blueterra_example("hitw"))
 prepared <- prepare_bathy(bathy, depth_range = c(-220, -25), smooth = TRUE)
 ```
 
-## Slope, Aspect, and Orientation
+## Slope, aspect, and orientation
 
 Slope and aspect describe local orientation. Aspect is circular, so
 northness and eastness convert it into two linear components that can be
@@ -52,7 +52,7 @@ plot_metric(
 ![Slope over hillshaded
 bathymetry.](terrain-metrics_files/figure-html/orientation-map-1.png)
 
-## Roughness, TRI, Rugosity, and Surface Area
+## Roughness, TRI, rugosity, and surface area
 
 These metrics describe local relief variability. Their values change
 with grid resolution and focal-window size, so windows should be chosen
@@ -115,7 +115,7 @@ plot_metric(
 ![Surface-area ratio over hillshaded
 bathymetry.](terrain-metrics_files/figure-html/surface-area-map-1.png)
 
-## BPI, TPI, and Scale
+## BPI, TPI, and scale
 
 BPI and TPI compare a cell with its neighborhood. For elevation-like
 negative bathymetry, positive BPI means a cell has a higher stored value
@@ -176,7 +176,7 @@ bathymetry.](terrain-metrics_files/figure-html/bpi-map-1.png)
 curvature <- derive_curvature(prepared)
 terra::global(curvature, c("min", "mean", "max"), na.rm = TRUE)
 #>                 min       mean      max
-#> curvature -17.33103 0.03551389 17.26391
+#> curvature -17.33103 0.03736069 17.26391
 ```
 
 The curvature layer is a Laplacian-style local index based on a
@@ -198,7 +198,7 @@ plot_metric(
 ![Curvature over hillshaded
 bathymetry.](terrain-metrics_files/figure-html/curvature-map-1.png)
 
-## Methodological Background and Related Software
+## Methodological background and related software
 
 Lindsay (2016, <https://doi.org/10.1016/j.cageo.2016.07.003>) provides a
 concise geomorphometric software and terrain-analysis reference through

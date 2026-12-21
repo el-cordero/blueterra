@@ -1,72 +1,54 @@
-# Visual proof
+# Figure gallery
 
-The visual proof is a compact gallery from the package QA run. It shows
-that the site examples are built from real reduced bathymetry, that
-hillshade-supported maps render with vector overlays, and that profile
-and modeling outputs use the intended raster value columns.
+These figures were made with blueterra’s plotting functions from the
+example bathymetry at Hole-in-the-Wall and El Hoyo. The code for each
+one is in the article listed under it.
 
-The full QA report is kept in `qa/visual-proof/visual-proof.md` in the
-source repository. The CRAN source package excludes the QA directory, so
-only selected small figures are copied into package figure assets for
-documentation.
+## Slope
 
-## Terrain Metrics
-
-![Slope over hillshaded
+![Slope over hillshaded Hole-in-the-Wall
 bathymetry.](../reference/figures/site/visual-proof-slope.png)
 
-*Slope over hillshaded Hole-in-the-Wall bathymetry. The figure
-demonstrates that metric maps can use bathymetry-derived hillshade and
-contours as visual context while preserving the metric as the mapped
-value.*
+*Slope at Hole-in-the-Wall, drawn over hillshade and 25 m contours from
+the same bathymetry. From [Terrain
+metrics](https://el-cordero.github.io/blueterra/articles/terrain-metrics.md).*
 
 ## Transects
 
-![Terrain-oriented transects over hillshaded
-bathymetry.](../reference/figures/site/visual-proof-transects.png)
+![Transects oriented down the slope at
+Hole-in-the-Wall.](../reference/figures/site/visual-proof-transects.png)
 
-*Transects are oriented from local surface aspect and plotted over the
-prepared bathymetry. The line angle and `orientation_resultant_length`
-are recorded in the transect attributes; a low resultant length signals
-an unstable automatic mean direction.*
+*Transects oriented by the mean aspect of the slope. Each transect
+records its angle and how consistent the aspect was; a low value means
+the automatic direction is unreliable and a manual angle is safer. From
+[Transects and
+cross-sections](https://el-cordero.github.io/blueterra/articles/transects-cross-sections.md).*
 
-## Cross-Sections
+## Cross-sections
 
-![Bathymetric cross-sections with bathy_m on the
-y-axis.](../reference/figures/site/visual-proof-cross-sections.png)
+![Bathymetric cross-sections from shallow to deep
+water.](../reference/figures/site/visual-proof-cross-sections.png)
 
-*Cross-section profiles use `bathy_m` explicitly on the y-axis. Numeric
-metadata such as transect width, height, offset, and angle are ignored
-during automatic value-column inference.*
+*Depth profiles along the transects above, read from shallow to deep
+water, with their mean profile. From [Transects and
+cross-sections](https://el-cordero.github.io/blueterra/articles/transects-cross-sections.md).*
 
-## Isobath Corridors
+## Isobath corridors
 
-![Isobath corridors over hillshaded bathymetry with source isobaths in
-black.](../reference/figures/site/visual-proof-isobath-corridors.png)
+![Corridors buffered around the 50, 80 and 120 m
+isobaths.](../reference/figures/site/visual-proof-isobath-corridors.png)
 
-*Isobath corridors are shown with the source isobaths in black. The
-black lines mark the depth horizons that were buffered to create
-independent extraction corridors; overlapping corridor summaries are not
-mutually exclusive.*
+*Corridors buffered around the 50, 80, and 120 m isobaths (black lines).
+Corridors are independent buffers, so where they overlap a cell is
+counted in both. From [Isobath
+corridors](https://el-cordero.github.io/blueterra/articles/isobath-corridors.md).*
 
-## PCA
+## Principal components
 
-![Terrain PCA with site-colored points and loading
-labels.](../reference/figures/site/visual-proof-pca.png)
+![PCA of terrain metrics with points coloured by
+site.](../reference/figures/site/visual-proof-pca.png)
 
-*PCA scores retain site metadata and the axis labels report dominant
-loading directions. This makes exploratory terrain separation easier to
-inspect before formal modeling.*
-
-## Local QA Summary
-
-The local validation pass for this site recorded:
-
-- pkgdown build: completed locally
-- R CMD check: 0 errors, 0 warnings
-- source package size: below 9 MB
-- expected website URL: <https://el-cordero.github.io/blueterra/>
-- deployment workflow: `.github/workflows/pkgdown.yaml`
-
-GitHub Actions results are available from the repository Actions tab:
-<https://github.com/el-cordero/blueterra/actions>.
+*Terrain metrics from both sites on the first two principal components,
+with the metrics that load most strongly labelled on each axis. From
+[Get
+started](https://el-cordero.github.io/blueterra/articles/blueterra.md).*

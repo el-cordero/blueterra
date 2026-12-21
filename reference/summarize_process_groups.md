@@ -53,7 +53,7 @@ summarize_process_groups(terrain)
 #> 1 base_bathymetry           2 bathy, hillshade                  
 #> 2 curvature                 1 curvature                         
 #> 3 seafloor_aspect           3 aspect_deg, northness, eastness   
-#> 4 seafloor_position         3 tpi, bpi_3x3, bpi_11x11           
+#> 4 seafloor_position         2 bpi_3x3, bpi_11x11                
 #> 5 seafloor_rugosity         3 roughness, tri, surface_area_ratio
 #> 6 slope_gradient            1 slope_deg                         
 ```

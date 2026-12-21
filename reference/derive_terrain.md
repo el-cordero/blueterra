@@ -45,8 +45,14 @@ derive_terrain(
 
 - positive_depth:
 
-  Optional logical documenting the input sign convention. Metric values
-  are not sign-flipped unless a specific function says so.
+  Optional logical giving the input sign convention. `TRUE` means larger
+  values are deeper (positive-down depth). Metrics that depend on the
+  sign of the surface (aspect, northness, eastness, hillshade, TPI, BPI,
+  and curvature) are then computed on the negated raster, so they follow
+  the usual elevation convention: aspect faces downslope, hillshade
+  shows the seafloor relief, and positive BPI marks crests. The `bathy`
+  layer is returned as supplied. `FALSE` or `NULL` use the raster as
+  stored.
 
 - filename:
 

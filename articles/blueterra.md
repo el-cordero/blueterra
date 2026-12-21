@@ -22,7 +22,7 @@ Puerto Rico shelf margin near La Parguera, Puerto Rico. The files are
 compact, but they retain real relief, depth gradients, slope breaks, and
 sampling geometry.
 
-## Read Example Data
+## Read example data
 
 ``` r
 
@@ -59,7 +59,7 @@ is a first check on raster dimensions, value range, resolution, extent,
 and CRS. These fields affect slope, focal-window metrics, buffers, and
 distance along transects.
 
-## Prepare the Bathymetry
+## Prepare the bathymetry
 
 The example rasters store bathymetry as negative elevation.
 [`prepare_bathy()`](https://el-cordero.github.io/blueterra/reference/prepare_bathy.md)
@@ -102,7 +102,7 @@ Hillshade is used here as visual relief. It helps the reader see
 escarpments and local relief, but it is not a predictor unless the
 analyst explicitly derives and includes it.
 
-## Derive Metrics and Process Groups
+## Derive metrics and process groups
 
 Terrain metrics describe different aspects of the same bathymetric
 surface. Slope and aspect describe local orientation; northness and
@@ -163,7 +163,7 @@ Process groups keep related derivatives together. They are
 interpretation categories for terrain form, not direct measurements of
 currents, sediment transport, habitat condition, or ecological response.
 
-## Summarize Sampling Rectangles
+## Summarize sampling rectangles
 
 Sampling rectangles provide a compact example of zone-based extraction.
 Each polygon is treated as a spatial sampling frame, and summary
@@ -190,7 +190,7 @@ intersections then supply coverage fractions used to weight means,
 population standard deviations, medians, sums, and effective cell
 counts; minima and maxima use positively intersected cells.
 
-## Transects and Cross-Sections
+## Transects and cross-sections
 
 Transects convert the raster surface into profiles. When `bathy` is
 supplied,
@@ -321,7 +321,7 @@ plot_depth_profile(
 ![Slope profile along one
 transect.](blueterra_files/figure-html/metric-profile-1.png)
 
-## Isobath Corridors
+## Isobath corridors
 
 Isobath corridors summarize terrain along depth horizons. The source
 isobaths are shown in black so the reader can see which contour each
@@ -375,7 +375,7 @@ Corridors are independent buffers and may overlap. A cell in an overlap
 can be included in more than one corridor summary, so corridor summaries
 are not mutually exclusive or additive.
 
-## PCA and Model-Ready Tables
+## PCA and model-ready tables
 
 Cell samples and extracted summaries can be sent directly into
 exploratory models. PCA is useful for checking whether terrain metrics
@@ -550,7 +550,7 @@ terrain_correlation(comparison[, c("slope_deg", "tri", "bpi_3x3", "curvature")])
 #> 6 bpi_3x3   curvature      -0.999
 ```
 
-## Custom Metrics
+## Custom metrics
 
 Project-specific metrics can be added when they share the same grid
 geometry as the terrain stack. The expression below combines local

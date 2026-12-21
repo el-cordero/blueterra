@@ -19,7 +19,8 @@ prepare_bathy(
   smooth = FALSE,
   smooth_window = 3,
   filename = "",
-  overwrite = FALSE
+  overwrite = FALSE,
+  input_convention = NULL
 )
 ```
 
@@ -79,6 +80,14 @@ prepare_bathy(
 - overwrite:
 
   Logical. Allow overwriting `filename`.
+
+- input_convention:
+
+  Optional sign convention of `x`, used when `positive_depth` asks for a
+  conversion: `"elevation"` (negative values are below the vertical
+  datum) or `"depth"` (positive values are depths). Only needed when the
+  raster has both negative and positive values; see
+  [`set_depth_positive()`](https://el-cordero.github.io/blueterra/reference/depth_filter.md).
 
 ## Value
 

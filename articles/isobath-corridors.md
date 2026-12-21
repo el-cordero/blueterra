@@ -104,7 +104,7 @@ extraction zones used in the summary. Corridors are independent buffers
 and may overlap; values in an overlap can contribute to more than one
 corridor, so corridor summaries are not mutually exclusive or additive.
 
-## Extract and Summarize Terrain
+## Extract and summarize terrain
 
 ``` r
 

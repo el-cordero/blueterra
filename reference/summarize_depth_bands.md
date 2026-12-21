@@ -12,7 +12,8 @@ summarize_depth_bands(
   breaks,
   positive_depth = NULL,
   fun = c("mean", "sd", "min", "max", "median"),
-  na.rm = TRUE
+  na.rm = TRUE,
+  input_convention = NULL
 )
 ```
 
@@ -32,8 +33,9 @@ summarize_depth_bands(
 
 - positive_depth:
 
-  Optional logical. If `TRUE`, bands are applied to absolute depth. If
-  `FALSE` or `NULL`, bands are applied to stored values.
+  Optional logical. If `TRUE`, `breaks` are positive depths and bands
+  are applied to each cell's positive depth. If `FALSE` or `NULL`, bands
+  are applied to stored values.
 
 - fun:
 
@@ -42,6 +44,13 @@ summarize_depth_bands(
 - na.rm:
 
   Logical. Remove missing values.
+
+- input_convention:
+
+  Optional sign convention of `bathy`, used when
+  `positive_depth = TRUE`: `"elevation"` or `"depth"`. Only needed when
+  the raster has both negative and positive values; see
+  [`set_depth_positive()`](https://el-cordero.github.io/blueterra/reference/depth_filter.md).
 
 ## Value
 

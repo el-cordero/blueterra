@@ -19,7 +19,7 @@ wording. External layers named `wetness_index_wbt`,
 `convergence_slope_index`, or `convergence_slope_index_wbt` are assigned
 to `accumulation_potential`.
 
-## Metric Catalog
+## Metric catalog
 
 ``` r
 
@@ -44,7 +44,7 @@ catalog[, c("metric", "label", "process_group", "scale_sensitive")]
 The catalog records the source function, units, and interpretation notes
 for the exported terrain metrics.
 
-## Assigning Groups
+## Assigning groups
 
 ``` r
 
@@ -148,7 +148,7 @@ plot_process_pca(pca, title = "Terrain PCA with Dominant Loading Labels")
 ![PCA scores for sampled terrain
 metrics.](process-groups_files/figure-html/pca-1.png)
 
-## Custom Metrics
+## Custom metrics
 
 Custom metrics can be added to a stack when they share the same grid,
 CRS, and extent. Catalog rows then place those layers into process

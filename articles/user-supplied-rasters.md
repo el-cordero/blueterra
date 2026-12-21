@@ -1,4 +1,4 @@
-# Working with user-supplied rasters
+# Working with your own rasters
 
 ``` r
 
@@ -11,7 +11,7 @@ library(terra)
 Region, datum, grid resolution, and depth sign convention stay visible
 in the analysis code because those choices affect interpretation.
 
-## Raster Paths and SpatRasters
+## Raster paths and SpatRasters
 
 ``` r
 
@@ -43,7 +43,7 @@ is the local file reader.
 is useful when functions need to accept either file paths or raster
 objects.
 
-## Vector Inputs
+## Vector inputs
 
 Use
 [`terra::vect()`](https://rspatial.github.io/terra/reference/vect.html)
@@ -108,7 +108,7 @@ class(projected)
 #> [1] "terra"
 ```
 
-## Depth Convention
+## Depth convention
 
 Bathymetric rasters are commonly stored as negative elevation or
 positive depth. `blueterra` preserves the stored convention unless
@@ -147,7 +147,7 @@ summarize_depth_bands(
 #> 4 [-60,-20]   bathy_m    3077  -30.0  10.6  -60.0  -20.0  -25.3
 ```
 
-## Visual Check
+## Visual check
 
 The first map should show the measured bathymetric surface and the
 relief structure that will influence slope, position, and curvature

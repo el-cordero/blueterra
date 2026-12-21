@@ -13,14 +13,14 @@
 Source:
 [`inst/CITATION`](https://github.com/el-cordero/blueterra/blob/main/inst/CITATION)
 
-Cordero E (2026). *blueterra: An R Workflow for Geomorphometric Analysis
-of Submerged Terrain*. R package version 0.2.0,
-<https://github.com/el-cordero/blueterra/releases/tag/v0.2.0>.
+Cordero E (2026). *blueterra: Process-Oriented Geomorphometry for
+Submerged Terrain*. R package version 0.3.0,
+<https://el-cordero.github.io/blueterra/>.
 
     @Manual{,
-      title = {blueterra: An R Workflow for Geomorphometric Analysis of Submerged Terrain},
+      title = {blueterra: Process-Oriented Geomorphometry for Submerged Terrain},
       author = {Elvin Cordero},
       year = {2026},
-      note = {R package version 0.2.0},
-      url = {https://github.com/el-cordero/blueterra/releases/tag/v0.2.0},
+      note = {R package version 0.3.0},
+      url = {https://el-cordero.github.io/blueterra/},
     }
