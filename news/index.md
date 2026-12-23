@@ -2,6 +2,8 @@
 
 ## blueterra 0.3.0
 
+CRAN release: 2026-12-21
+
 ### Behaviour changes
 
 - `positive_depth = TRUE` in

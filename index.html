@@ -7,10 +7,7 @@
 <title>blueterra: terrain metrics for bathymetry in R • blueterra</title>
 <script src="lightswitch.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Public_Sans-0.5.0/font.css" rel="stylesheet">
-<link href="deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet">
-<link href="deps/Source_Serif_4-0.5.0/font.css" rel="stylesheet">
-<link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
 <meta property="og:title" content="blueterra: terrain metrics for bathymetry in R">
@@ -18,7 +15,9 @@
 ">
 <meta property="og:description" content="Compute terrain metrics from bathymetry rasters and summarize them by zone, depth band, transect, and isobath corridor.
 ">
-<meta property="og:image" content="https://el-cordero.github.io/blueterra/logo.png">
+<meta property="og:image" content="https://el-cordero.github.io/blueterra/social.jpg">
+<meta property="og:image:alt" content="Hole-in-the-Wall, a submerged cliff off La Parguera, Puerto Rico, rendered from the blueterra example raster">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -74,173 +73,109 @@
 
   </div>
 </nav><div class="container template-home">
-<div class="row">
-  <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="blueterra">blueterra<a class="anchor" aria-label="anchor" href="#blueterra"></a>
+<main id="main" class="dive"><div class="dive-track" aria-hidden="true">
+    <div class="dive-stage">
+      <canvas id="wall"></canvas><img class="dive-poster" src="dive/poster.jpg" alt=""><p class="probe" id="probe" hidden></p>
+    </div>
+  </div>
+
+  <nav class="gauge" aria-label="Depth"><p class="gauge-now"><span id="depth">0</span> m</p>
+    <ol>
+<li><a href="#top">Surface</a></li>
+      <li><a href="#slope">Slope</a></li>
+      <li><a href="#bpi">Position</a></li>
+      <li><a href="#isobaths">Isobaths</a></li>
+      <li><a href="#transects">Transects</a></li>
+      <li><a href="#zones">Zones</a></li>
+    </ol></nav><section class="stop stop-top"><div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="top">Terrain metrics for the seafloor<a class="anchor" aria-label="anchor" href="#top"></a>
 </h1>
 </div>
-<!-- badges: start -->
-
-<p class="bt-lead">
-blueterra computes terrain metrics from bathymetry rasters and summarizes them by zone, depth band, transect, and isobath corridor.
-</p>
-<p>It reads any raster that terra can open. The examples use multibeam bathymetry from two sites on the shelf margin off La Parguera, Puerto Rico.</p>
-<figure class="bt-hero"><img src="reference/figures/study-area-pr-southwest-shelf-margin.png" alt="Hillshaded bathymetry of the southwest Puerto Rico shelf margin, with the El Hoyo and Hole-in-the-Wall sampling rectangles and close-ups of each site."><figcaption>
-The example sites, El Hoyo and Hole-in-the-Wall, on the shelf margin southwest of Puerto Rico. Depths run from about 15 m on the shelf to 430 m on the slope.
-</figcaption></figure><div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+    <p class="stop-lead">blueterra is an R package that measures the shape of the seabed from a bathymetry raster: how steep it is, how rough, what stands up from its surroundings and what sits below them.</p>
+    <p class="install"><code id="install">install.packages("blueterra")</code><button type="button" data-copy="#install">Copy</button></p>
+    <p class="stop-links"><a class="button" href="articles/blueterra.html">Get started</a> <a href="reference/index.html">All functions</a></p>
+    <p class="stop-note">This is Hole-in-the-Wall, on the shelf edge off La Parguera, Puerto Rico, drawn at true scale from the raster that ships with the package. Scroll to go down it, from 17 to 269 metres.</p>
+  </section><section class="stop stop-slope"><h2 id="slope">How steep is it?<a class="anchor" aria-label="anchor" href="#slope"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"blueterra"</span><span class="op">)</span></span></code></pre></div>
-<p>The development version is on GitHub:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"el-cordero/blueterra"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
+    <pre><code><span><span class="fu"><a href="reference/derive_slope.html">derive_slope</a></span><span class="op">(</span><span class="va">bathy</span><span class="op">)</span></span></code></pre>
+    <p>The shelf is nearly flat. Then the bottom drops away: slope reaches 84 degrees on the wall, and 9% of this raster is steeper than 60.</p>
+    <p class="ramp ramp-slope"><span>0°</span><i></i><span>90°</span></p>
+    <p class="stop-note needs-pointer">Point at the wall to read depth and metrics from the raster.</p>
+  </section><section class="stop stop-bpi"><h2 id="bpi">What stands above its surroundings?<a class="anchor" aria-label="anchor" href="#bpi"></a>
 </h2>
-<p>Slope, rugosity, and bathymetric position inside the Hole-in-the-Wall sampling rectangle:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://el-cordero.github.io/blueterra/">blueterra</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">bathy</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_bathy.html">read_bathy</a></span><span class="op">(</span><span class="fu"><a href="reference/blueterra_example.html">blueterra_example</a></span><span class="op">(</span><span class="st">"hitw"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="fu"><a href="reference/blueterra_example.html">blueterra_example</a></span><span class="op">(</span><span class="st">"sampling_rectangles"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">hitw</span> <span class="op">&lt;-</span> <span class="va">sites</span><span class="op">[</span><span class="va">sites</span><span class="op">$</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"hitw"</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="va">prepared</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/prepare_bathy.html">prepare_bathy</a></span><span class="op">(</span><span class="va">bathy</span>, depth_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">220</span>, <span class="op">-</span><span class="fl">25</span><span class="op">)</span>, smooth <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/derive_terrain.html">derive_terrain</a></span><span class="op">(</span><span class="va">prepared</span>, metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slope"</span>, <span class="st">"rugosity"</span>, <span class="st">"bpi"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">metrics</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "slope_deg"        "rugosity_vrm_3x3" "bpi_3x3"          "bpi_11x11"</span></span>
-<span></span>
-<span><span class="va">summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/summarize_terrain.html">summarize_terrain</a></span><span class="op">(</span><span class="va">metrics</span>, <span class="va">hitw</span>, fun <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">summary</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"site_name"</span>, <span class="st">"slope_deg_mean"</span>, <span class="st">"rugosity_vrm_3x3_mean"</span>, <span class="st">"bpi_3x3_mean"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span><span class="co">#&gt;   site_name        slope_deg_mean rugosity_vrm_3x3_mean bpi_3x3_mean</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                     &lt;dbl&gt;                 &lt;dbl&gt;        &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 Hole-in-the-Wall           50.9               0.00558      0.00568</span></span></code></pre></div>
-<div class="bt-caution">
-<p><strong>Check the depth sign.</strong> The example rasters store depth as negative elevation, so deeper water is more negative. If your raster stores positive depth, pass <code>positive_depth = TRUE</code> to <code><a href="reference/derive_terrain.html">derive_terrain()</a></code> so that aspect, hillshade, and BPI follow the elevation convention.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="what-it-covers">What it covers<a class="anchor" aria-label="anchor" href="#what-it-covers"></a>
+    <pre><code><span><span class="fu"><a href="reference/derive_bpi.html">derive_bpi</a></span><span class="op">(</span><span class="va">bathy</span>, window <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></code></pre>
+    <p>Bathymetric position compares each cell with its neighbourhood. The lip of the drop-off comes out as a crest, up to 37 m above the local mean. The foot of the wall comes out as a hollow.</p>
+    <p class="ramp ramp-bpi"><span>Hollow</span><i></i><span>Crest</span></p>
+  </section><section class="stop stop-isobaths"><h2 id="isobaths">What happens along one depth?<a class="anchor" aria-label="anchor" href="#isobaths"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="29%">
-<col width="70%">
-</colgroup>
+    <pre><code><span><span class="fu"><a href="reference/make_isobath_corridors.html">make_isobath_corridors</a></span><span class="op">(</span></span>
+<span>  <span class="va">bathy</span>,</span>
+<span>  depths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">50</span>, <span class="op">-</span><span class="fl">80</span>, <span class="op">-</span><span class="fl">120</span><span class="op">)</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">5</span></span>
+<span><span class="op">)</span></span></code></pre>
+    <p>Each band is every cell within 5 m, on the map, of the 50, 80 or 120 m isobath. On the bench at 80 m that is a 10 m range of depths. On the cliff at 120 m the same 5 m runs from 90 to 164 m, which a flat map never shows you.</p>
+  </section><section class="stop stop-transects"><h2 id="transects">What does it look like side-on?<a class="anchor" aria-label="anchor" href="#transects"></a>
+</h2>
+    <pre><code><span><span class="fu"><a href="reference/make_transects.html">make_transects</a></span><span class="op">(</span></span>
+<span>  <span class="va">zone</span>, spacing <span class="op">=</span> <span class="fl">60</span>, angle <span class="op">=</span> <span class="fl">90</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/sample_transects.html">sample_transects</a></span><span class="op">(</span><span class="va">bathy</span>, n <span class="op">=</span> <span class="fl">76</span><span class="op">)</span></span></code></pre>
+    <figure class="profile"><svg id="profile" viewbox="0 0 440 230" role="img" aria-label="Depth profiles along five transects, from the shelf at 17 metres to the foot of the wall at 269 metres."></svg><figcaption>Five transects from the shelf to the base of the wall, at true scale.</figcaption></figure></section><section class="stop stop-zones"><h2 id="zones">How do two sites compare?<a class="anchor" aria-label="anchor" href="#zones"></a>
+</h2>
+    <pre><code><span><span class="fu"><a href="reference/summarize_terrain.html">summarize_terrain</a></span><span class="op">(</span></span>
+<span>  <span class="va">metrics</span>, <span class="va">sites</span>,</span>
+<span>  fun <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"max"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre>
+    <table class="table">
 <thead><tr>
-<th align="left">Task</th>
-<th align="left">Main functions</th>
+<th scope="col">Site</th>
+<th scope="col">Depth (m)</th>
+<th scope="col">Mean slope</th>
+<th scope="col">Max slope</th>
 </tr></thead>
-<tbody>
+<tbody id="sites">
 <tr>
-<td align="left">Read and check rasters</td>
-<td align="left">
-<code><a href="reference/read_bathy.html">read_bathy()</a></code>, <code><a href="reference/validate_bathy.html">validate_bathy()</a></code>, <code><a href="reference/check_bathy_crs.html">check_bathy_crs()</a></code>
-</td>
+<th scope="row">Hole-in-the-Wall</th>
+<td>17 to 269</td>
+<td>30.5°</td>
+<td>84.0°</td>
 </tr>
 <tr>
-<td align="left">Prepare a surface</td>
-<td align="left">
-<code><a href="reference/prepare_bathy.html">prepare_bathy()</a></code>, <code><a href="reference/smooth_bathy.html">smooth_bathy()</a></code>, <code><a href="reference/depth_filter.html">depth_filter()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Terrain metrics</td>
-<td align="left">
-<code><a href="reference/derive_terrain.html">derive_terrain()</a></code>, <code><a href="reference/derive_slope.html">derive_slope()</a></code>, <code><a href="reference/derive_bpi.html">derive_bpi()</a></code>, <code><a href="reference/derive_slope.html">derive_rugosity()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Group metrics by process</td>
-<td align="left">
-<code><a href="reference/assign_process_groups.html">assign_process_groups()</a></code>, <code><a href="reference/summarize_process_groups.html">summarize_process_groups()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Transects and cross-sections</td>
-<td align="left">
-<code><a href="reference/make_transects.html">make_transects()</a></code>, <code><a href="reference/sample_transects.html">sample_transects()</a></code>, <code><a href="reference/plot_cross_sections.html">plot_cross_sections()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Isobath corridors</td>
-<td align="left">
-<code><a href="reference/make_isobath_corridors.html">make_isobath_corridors()</a></code>, <code><a href="reference/summarize_isobath_terrain.html">summarize_isobath_terrain()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Zone and depth-band summaries</td>
-<td align="left">
-<code><a href="reference/summarize_terrain.html">summarize_terrain()</a></code>, <code><a href="reference/summarize_depth_bands.html">summarize_depth_bands()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Exploratory analysis</td>
-<td align="left">
-<code><a href="reference/terrain_pca.html">terrain_pca()</a></code>, <code><a href="reference/terrain_correlation.html">terrain_correlation()</a></code>, <code><a href="reference/terrain_effect_size.html">terrain_effect_size()</a></code>
-</td>
+<th scope="row">El Hoyo</th>
+<td>19 to 269</td>
+<td>25.3°</td>
+<td>81.7°</td>
 </tr>
 </tbody>
 </table>
-<p>The <a href="https://el-cordero.github.io/blueterra/articles/">articles</a> work through each task with the example sites, starting with <a href="https://el-cordero.github.io/blueterra/articles/blueterra.html">Get started</a>.</p>
-</div>
-<div class="section level2">
-<h2 id="related-package">Related package<a class="anchor" aria-label="anchor" href="#related-package"></a>
-</h2>
-<p><a href="https://el-cordero.github.io/bluer-topo/" class="external-link">bluertopo</a> downloads NOAA BlueTopo bathymetry for US waters and opens it as a terra raster, ready for blueterra.</p>
-</div>
-<div class="section level2">
-<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
-</h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"blueterra"</span><span class="op">)</span></span></code></pre></div>
-</div>
-</div>
-  </main><aside class="col-md-3"><div class="links">
-<h2 data-toc-skip>Links</h2>
-<ul class="list-unstyled">
-<li><a href="https://cloud.r-project.org/package=blueterra" class="external-link">View on CRAN</a></li>
-<li><a href="https://github.com/el-cordero/blueterra/" class="external-link">Browse source code</a></li>
-<li><a href="https://github.com/el-cordero/blueterra/issues" class="external-link">Report a bug</a></li>
-</ul>
-</div>
-
-<div class="license">
-<h2 data-toc-skip>License</h2>
-<ul class="list-unstyled">
-<li><a href="LICENSE.html">Full license</a></li>
-<li><small><a href="https://opensource.org/licenses/mit-license.php" class="external-link">MIT</a> + file <a href="LICENSE-text.html">LICENSE</a></small></li>
-</ul>
-</div>
-
-<div class="citation">
-<h2 data-toc-skip>Citation</h2>
-<ul class="list-unstyled">
-<li><a href="authors.html#citation">Citing blueterra</a></li>
-</ul>
-</div>
-
-<div class="developers">
-<h2 data-toc-skip>Developers</h2>
-<ul class="list-unstyled">
+<p>Summaries come back as tibbles, by polygon, depth band, corridor or process group, ready for a model.</p>
+  </section></main><section class="bottom" aria-label="Guides"><div class="bottom-in">
+    <h2>Work through it</h2>
+    <ul class="guides">
 <li>
-<a href="https://github.com/el-cordero" class="external-link">Elvin Cordero</a> <br><small class="roles"> Author, maintainer </small>   </li>
-<li><a href="authors.html">More about authors...</a></li>
-</ul>
-</div>
-
-
-
-  </aside>
-</div>
-
-
-    <footer><div class="pkgdown-footer-left">
+<a href="articles/blueterra.html">Get started</a> Read a raster, prepare it, derive metrics and summarize a zone.</li>
+      <li>
+<a href="articles/user-supplied-rasters.html">Working with your own rasters</a> Check the CRS, units and depth sign before you compute anything.</li>
+      <li>
+<a href="articles/terrain-metrics.html">Terrain metrics</a> What each metric measures and how window size changes it.</li>
+      <li>
+<a href="articles/process-groups.html">Process groups</a> Organize metrics by the process they describe.</li>
+      <li>
+<a href="articles/transects-cross-sections.html">Transects and cross-sections</a> Orient transects downslope and plot mean profiles.</li>
+      <li>
+<a href="articles/isobath-corridors.html">Isobath corridors</a> Sample terrain along a depth contour.</li>
+      <li>
+<a href="articles/custom-metrics-process-groups.html">Custom metrics</a> Add your own metric and use it like a built-in one.</li>
+      <li>
+<a href="articles/visual-proof.html">Figure gallery</a> The plotting functions, with the code behind each figure.</li>
+    </ul>
+<div class="bottom-foot">
+      <p><strong>No raster yet?</strong> <a href="https://el-cordero.github.io/bluer-topo/" class="external-link">bluertopo</a> downloads NOAA bathymetry for US waters and hands blueterra a raster it can read.</p>
+      <p><strong>Citing blueterra</strong> Run <code>citation("blueterra")</code>, or copy it from the <a href="authors.html#citation">citation page</a>.</p>
+      <p><strong>Development version</strong> <code>pak::pak("el-cordero/blueterra")</code>. Report problems on <a href="https://github.com/el-cordero/blueterra/issues" class="external-link">GitHub</a>.</p>
+    </div>
+  </div>
+</section><script type="module" src="dive/dive.js"></script><footer><div class="pkgdown-footer-left">
   <p>Developed by <a href="https://github.com/el-cordero" class="external-link">Elvin Cordero</a>.</p>
 </div>
 
