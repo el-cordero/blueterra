@@ -3,19 +3,20 @@ url: https://el-cordero.github.io/blueterra/
 template:
   bootstrap: 5
   light-switch: true
+  theme: arrow-dark
+  theme-dark: arrow-dark
   bslib:
-    primary: "#0e5c63"
-    body-color: "#22303a"
-    link-color: "#0e5c63"
-    navbar-bg: "#ffffff"
-    border-radius: "3px"
+    primary: "#08657d"
+    link-color: "#08657d"
+    border-radius: "4px"
     font-size-base: "1.0625rem"
-    base_font:
-      google: "Public Sans"
-    heading_font:
-      google: "Source Serif 4"
-    code_font:
-      google: "IBM Plex Mono"
+  opengraph:
+    image:
+      src: social.jpg
+      alt: "Hole-in-the-Wall, a submerged cliff off La Parguera, Puerto Rico, rendered from the blueterra example raster"
+  includes:
+    in_header: |
+      <meta name="twitter:card" content="summary_large_image">
 
 home:
   title: "blueterra: terrain metrics for bathymetry in R"
