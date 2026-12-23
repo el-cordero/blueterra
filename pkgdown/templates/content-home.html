@@ -1,0 +1,104 @@
+<main id="main" class="dive">
+  <div class="dive-track" aria-hidden="true">
+    <div class="dive-stage">
+      <canvas id="wall"></canvas>
+      <img class="dive-poster" src="dive/poster.jpg" alt="">
+      <p class="probe" id="probe" hidden></p>
+    </div>
+  </div>
+
+  <nav class="gauge" aria-label="Depth">
+    <p class="gauge-now"><span id="depth">0</span> m</p>
+    <ol>
+      <li><a href="#top">Surface</a></li>
+      <li><a href="#slope">Slope</a></li>
+      <li><a href="#bpi">Position</a></li>
+      <li><a href="#isobaths">Isobaths</a></li>
+      <li><a href="#transects">Transects</a></li>
+      <li><a href="#zones">Zones</a></li>
+    </ol>
+  </nav>
+
+  <section class="stop stop-top" id="top">
+    <h1>Terrain metrics for the seafloor</h1>
+    <p class="stop-lead">blueterra is an R package that measures the shape of the seabed from a bathymetry raster: how steep it is, how rough, what stands up from its surroundings and what sits below them.</p>
+    <p class="install"><code id="install">install.packages("blueterra")</code><button type="button" data-copy="#install">Copy</button></p>
+    <p class="stop-links"><a class="button" href="articles/blueterra.html">Get started</a> <a href="reference/index.html">All functions</a></p>
+    <p class="stop-note">This is Hole-in-the-Wall, on the shelf edge off La Parguera, Puerto Rico, drawn at true scale from the raster that ships with the package. Scroll to go down it, from 17 to 269 metres.</p>
+  </section>
+
+  <section class="stop stop-slope" id="slope">
+    <h2>How steep is it?</h2>
+    <pre><code><a href="reference/derive_slope.html">derive_slope</a>(bathy)</code></pre>
+    <p>The shelf is nearly flat. Then the bottom drops away: slope reaches 84 degrees on the wall, and 9% of this raster is steeper than 60.</p>
+    <p class="ramp ramp-slope"><span>0°</span><i></i><span>90°</span></p>
+    <p class="stop-note needs-pointer">Point at the wall to read depth and metrics from the raster.</p>
+  </section>
+
+  <section class="stop stop-bpi" id="bpi">
+    <h2>What stands above its surroundings?</h2>
+    <pre><code><a href="reference/derive_bpi.html">derive_bpi</a>(bathy, window = 11)</code></pre>
+    <p>Bathymetric position compares each cell with its neighbourhood. The lip of the drop-off comes out as a crest, up to 37 m above the local mean. The foot of the wall comes out as a hollow.</p>
+    <p class="ramp ramp-bpi"><span>Hollow</span><i></i><span>Crest</span></p>
+  </section>
+
+  <section class="stop stop-isobaths" id="isobaths">
+    <h2>What happens along one depth?</h2>
+    <pre><code><a href="reference/make_isobath_corridors.html">make_isobath_corridors</a>(
+  bathy,
+  depths = c(-50, -80, -120),
+  width = 5
+)</code></pre>
+    <p>Each band is every cell within 5 m, on the map, of the 50, 80 or 120 m isobath. On the bench at 80 m that is a 10 m range of depths. On the cliff at 120 m the same 5 m runs from 90 to 164 m, which a flat map never shows you.</p>
+  </section>
+
+  <section class="stop stop-transects" id="transects">
+    <h2>What does it look like side-on?</h2>
+    <pre><code><a href="reference/make_transects.html">make_transects</a>(
+  zone, spacing = 60, angle = 90
+) |&gt;
+  <a href="reference/sample_transects.html">sample_transects</a>(bathy, n = 76)</code></pre>
+    <figure class="profile">
+      <svg id="profile" viewBox="0 0 440 230" role="img" aria-label="Depth profiles along five transects, from the shelf at 17 metres to the foot of the wall at 269 metres."></svg>
+      <figcaption>Five transects from the shelf to the base of the wall, at true scale.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stop stop-zones" id="zones">
+    <h2>How do two sites compare?</h2>
+    <pre><code><a href="reference/summarize_terrain.html">summarize_terrain</a>(
+  metrics, sites,
+  fun = c("mean", "max")
+)</code></pre>
+    <table>
+      <thead><tr><th scope="col">Site</th><th scope="col">Depth (m)</th><th scope="col">Mean slope</th><th scope="col">Max slope</th></tr></thead>
+      <tbody id="sites">
+        <tr><th scope="row">Hole-in-the-Wall</th><td>17 to 269</td><td>30.5°</td><td>84.0°</td></tr>
+        <tr><th scope="row">El Hoyo</th><td>19 to 269</td><td>25.3°</td><td>81.7°</td></tr>
+      </tbody>
+    </table>
+    <p>Summaries come back as tibbles, by polygon, depth band, corridor or process group, ready for a model.</p>
+  </section>
+</main>
+
+<section class="bottom" aria-label="Guides">
+  <div class="bottom-in">
+    <h2>Work through it</h2>
+    <ul class="guides">
+      <li><a href="articles/blueterra.html">Get started</a> Read a raster, prepare it, derive metrics and summarize a zone.</li>
+      <li><a href="articles/user-supplied-rasters.html">Working with your own rasters</a> Check the CRS, units and depth sign before you compute anything.</li>
+      <li><a href="articles/terrain-metrics.html">Terrain metrics</a> What each metric measures and how window size changes it.</li>
+      <li><a href="articles/process-groups.html">Process groups</a> Organize metrics by the process they describe.</li>
+      <li><a href="articles/transects-cross-sections.html">Transects and cross-sections</a> Orient transects downslope and plot mean profiles.</li>
+      <li><a href="articles/isobath-corridors.html">Isobath corridors</a> Sample terrain along a depth contour.</li>
+      <li><a href="articles/custom-metrics-process-groups.html">Custom metrics</a> Add your own metric and use it like a built-in one.</li>
+      <li><a href="articles/visual-proof.html">Figure gallery</a> The plotting functions, with the code behind each figure.</li>
+    </ul>
+    <div class="bottom-foot">
+      <p><strong>No raster yet?</strong> <a href="https://el-cordero.github.io/bluer-topo/">bluertopo</a> downloads NOAA bathymetry for US waters and hands blueterra a raster it can read.</p>
+      <p><strong>Citing blueterra</strong> Run <code>citation("blueterra")</code>, or copy it from the <a href="authors.html#citation">citation page</a>.</p>
+      <p><strong>Development version</strong> <code>pak::pak("el-cordero/blueterra")</code>. Report problems on <a href="https://github.com/el-cordero/blueterra/issues">GitHub</a>.</p>
+    </div>
+  </div>
+</section>
+<script type="module" src="dive/dive.js"></script>

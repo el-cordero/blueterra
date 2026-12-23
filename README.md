@@ -10,23 +10,12 @@ status](https://www.r-pkg.org/badges/version/blueterra)](https://CRAN.R-project.
 MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/el-cordero/blueterra/blob/main/LICENSE.md)
 <!-- badges: end -->
 
-<p class="bt-lead">
 blueterra computes terrain metrics from bathymetry rasters and
 summarizes them by zone, depth band, transect, and isobath corridor.
-</p>
 
 It reads any raster that terra can open. The examples use multibeam
 bathymetry from two sites on the shelf margin off La Parguera, Puerto
 Rico.
-
-<figure class="bt-hero">
-<img src="man/figures/study-area-pr-southwest-shelf-margin.png" alt="Hillshaded bathymetry of the southwest Puerto Rico shelf margin, with the El Hoyo and Hole-in-the-Wall sampling rectangles and close-ups of each site." />
-<figcaption>
-The example sites, El Hoyo and Hole-in-the-Wall, on the shelf margin
-southwest of Puerto Rico. Depths run from about 15 m on the shelf to 430
-m on the slope.
-</figcaption>
-</figure>
 
 ## Installation
 
@@ -66,14 +55,10 @@ summary[, c("site_name", "slope_deg_mean", "rugosity_vrm_3x3_mean", "bpi_3x3_mea
 #> 1 Hole-in-the-Wall           50.9               0.00558      0.00568
 ```
 
-<div class="bt-caution">
-
 **Check the depth sign.** The example rasters store depth as negative
 elevation, so deeper water is more negative. If your raster stores
 positive depth, pass `positive_depth = TRUE` to `derive_terrain()` so
 that aspect, hillshade, and BPI follow the elevation convention.
-
-</div>
 
 ## What it covers
 
